@@ -1,4 +1,5 @@
 import { getDatabaseAdapter } from './db-adapter';
+import { cachedSnapshot } from './cache';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { initializeDatabase, getPendingGenerationCounts } from './db';
@@ -103,12 +104,16 @@ async function dailyOverview({ end, days, start }: Range, report?: ReportOptions
       COUNT(CASE WHEN type LIKE '%-video' THEN 1 END) AS videos`;
   const grouped = `FROM generations WHERE created_at >= ? AND created_at < ? AND ${media} GROUP BY stamp`;
   let daily: GenerationDay[];
-  if (report) {
+  if (report && process.env.DB_TYPE?.toLowerCase() === 'mysql') {
+    // Both periods use the same day boundaries. Keep payment and user queries live.
+    const load = () => rows<GenerationDay>(`${counts}, SUM(cost) AS points ${grouped}`, [from, end]);
+    daily = report.currentPointsOnly
+      ? await cachedSnapshot(`admin:chart:generations:${from}:${end}`, 30, load)
+      : await load();
+  } else if (report) {
     // The comparison chart needs only counts. On SQLite, use the covering
     // (type, created_at) index without depending on a particular index name.
-    const previous = process.env.DB_TYPE?.toLowerCase() === 'mysql'
-      ? grouped
-      : `FROM generations WHERE type IN (SELECT DISTINCT type FROM generations WHERE ${media})
+    const previous = `FROM generations WHERE type IN (SELECT DISTINCT type FROM generations WHERE ${media})
          AND created_at >= ? AND created_at < ? GROUP BY stamp`;
     const totals = `${counts}, SUM(cost) AS points ${grouped}`;
     daily = report.currentPointsOnly

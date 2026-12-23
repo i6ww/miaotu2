@@ -51,6 +51,21 @@ async function measure(t, adapter, stage, queryLibrary) {
   return values;
 }
 
+async function checkChart(t) {
+  const { getStatsReport, statsRange } = require('./load-project.cjs')('@/lib/admin-overview');
+  const range = statsRange(null, 90, 1790000100000);
+  const load = () => getStatsReport(range, { currentPointsOnly: true });
+  const start = performance.now();
+  const first = await load();
+  const second = performance.now();
+  const cached = await load();
+  const end = performance.now();
+  assert.equal(first.daily.at(-1).tasks, 75303);
+  assert.equal(first.daily.at(-1).points, 753030);
+  assert.deepEqual(cached, first);
+  t.diagnostic(`90-day chart first ${(second - start).toFixed(2)} repeat ${(end - second).toFixed(2)} ms`);
+}
+
 async function checkSparseVideos(t, adapter, db) {
   // Keep the existing baseline intact. Reuse its rows for sparse and empty video feeds.
   await adapter.execute(`UPDATE generations SET
@@ -118,6 +133,7 @@ async function benchmark(t, adapter, db, queryLibrary) {
   }));
   t.diagnostic('100 reads, concurrency 8: ' + Math.round(performance.now() - start) + ' ms');
   assert.equal(adapter.getPoolStats().waiting, 0);
+  await checkChart(t);
   await checkSparseVideos(t, adapter, db);
 }
 

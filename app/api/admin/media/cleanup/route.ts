@@ -14,9 +14,24 @@ async function requireAdmin() {
   return true;
 }
 
+let inspection: ReturnType<typeof cleanupLocalMediaFiles> | undefined;
+
 async function inspectLocalMedia(deleteOrphans: boolean) {
-  const referencedFiles = await getReferencedLocalMediaFilenames();
-  return cleanupLocalMediaFiles(referencedFiles, { deleteOrphans });
+  // Only overlapping previews may share a scan. Deletion always needs a fresh reference set.
+  if (deleteOrphans) {
+    inspection = undefined;
+    return cleanupLocalMediaFiles(await getReferencedLocalMediaFilenames(), { deleteOrphans: true });
+  }
+  if (!inspection) {
+    const pending = getReferencedLocalMediaFilenames().then(files => cleanupLocalMediaFiles(files));
+    inspection = pending;
+    try {
+      return await pending;
+    } finally {
+      if (inspection === pending) inspection = undefined;
+    }
+  }
+  return inspection;
 }
 
 export async function GET() {

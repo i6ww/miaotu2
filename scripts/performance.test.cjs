@@ -220,6 +220,38 @@ test('only admins share counts, all balances come from the requesting session', 
   assert.deepEqual(await read(), { balance: 12 });
 });
 
+test('overlapping media previews share a scan, but cleanup always sees new references', async t => {
+  const route = '@/app/api/admin/media/cleanup/route';
+  let count = 0;
+  let role = 'moderator';
+  const mocks = new Map([
+    ['next-auth', { getServerSession: async () => ({ user: { role } }) }],
+    ['@/lib/auth', {}],
+    ['@/lib/db', { getReferencedLocalMediaFilenames: async () => new Set([++count]) }],
+    ['@/lib/media-storage', { cleanupLocalMediaFiles: async (refs, opts) =>
+      ({ scan: [...refs][0], removed: !!opts?.deleteOrphans }) }],
+  ]);
+  const saved = new Map(modules);
+  t.after(() => {
+    for (const name of [...mocks.keys(), route]) {
+      if (saved.has(name)) modules.set(name, saved.get(name));
+      else modules.delete(name);
+    }
+  });
+  for (const [name, value] of mocks) modules.set(name, value);
+  const { GET, POST } = load(route);
+  assert.equal((await GET()).status, 403);
+  assert.equal((await POST()).status, 403);
+  assert.equal(count, 0);
+  role = 'admin';
+  const read = async fn => (await (await fn()).json()).data;
+  const [a, b, cleanup] = await Promise.all([read(GET), read(GET), read(POST)]);
+  assert.deepEqual(a, { scan: 1, removed: false });
+  assert.deepEqual(b, a);
+  assert.deepEqual(cleanup, { scan: 2, removed: true });
+  assert.deepEqual(await read(GET), { scan: 3, removed: false });
+});
+
 async function checkAdminMedia(adapter) {
   const image = 'https://cdn.example.test/studio/fixture-image.png';
   const video = 'https://cdn.example.test/clip.mp4?expires=123&signature=abc%2Bdef';
@@ -325,7 +357,9 @@ async function checkOverview(adapter) {
     (id,user_id,type,status,created_at,updated_at,cost)
     VALUES ('comparison','u','sora-image','completed',?,?,17)`, [quarter.start - 1, quarter.start]);
   const full = await getStatsReport(quarter);
-  const chart = await getStatsReport(quarter, { currentPointsOnly: true });
+  const queryChart = () => getStatsReport(quarter, { currentPointsOnly: true });
+  const [chart, concurrent] = await Promise.all([queryChart(), queryChart()]);
+  assert.deepEqual(concurrent, chart);
   assert.equal(chart.daily.length, 180);
   assert.equal(full.daily[89].points, 17);
   assert.equal(chart.daily[89].tasks, 1);
@@ -334,6 +368,17 @@ async function checkOverview(adapter) {
     ...full,
     daily: full.daily.map((row, i) => i < 90 ? { ...row, points: null } : row),
   });
+  if (process.env.DB_TYPE === 'mysql') {
+    await adapter.execute("UPDATE generations SET cost=25 WHERE id='b'");
+    await adapter.execute("UPDATE payment_orders SET paid_amount_cents=160 WHERE id='alipay'");
+    const cached = await queryChart();
+    assert.equal(cached.daily.at(-1).points, 20);
+    assert.equal(cached.daily.at(-1).cents, 310);
+    assert.equal((await getStatsReport(quarter)).daily.at(-1).points, 25);
+    assert.equal((await getStatsReport(period, { currentPointsOnly: true })).daily.at(-1).points, 25);
+    load('@/lib/cache').cache.deleteByPrefix('admin:chart:generations:');
+    assert.equal((await queryChart()).daily.at(-1).points, 25);
+  }
   const orders = { startTime: period.start, endTime: period.end - 1 };
   const cash = await db.getPaymentOrdersForAdmin({ ...orders, provider: 'cash', limit: 2 });
   assert.equal(cash.total, 5);

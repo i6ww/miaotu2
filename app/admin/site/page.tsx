@@ -142,7 +142,6 @@ export default function SiteConfigPage() {
 
   useEffect(() => {
     void loadConfig();
-    void loadMediaCleanup();
   }, []);
 
   async function loadConfig() {
@@ -203,6 +202,7 @@ export default function SiteConfigPage() {
   }
 
   async function loadMediaCleanup() {
+    setMediaCleanup(null);
     setLoadingMediaCleanup(true);
     try {
       const res = await fetch('/api/admin/media/cleanup', { cache: 'no-store' });
@@ -1051,7 +1051,7 @@ export default function SiteConfigPage() {
               className="inline-flex items-center gap-2 rounded-lg border border-border/70 bg-card/60 px-4 py-2 text-sm text-foreground disabled:opacity-50"
             >
               {loadingMediaCleanup ? <Loader2 className="h-4 w-4 animate-spin" /> : <Database className="h-4 w-4" />}
-              Refresh stats
+              {loadingMediaCleanup ? 'Checking files...' : mediaCleanup ? 'Refresh stats' : 'Check local files'}
             </button>
             <button
               type="button"
