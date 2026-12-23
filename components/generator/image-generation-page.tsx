@@ -2,7 +2,6 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useState, useRef, useEffect, useCallback, useMemo, type ReactNode } from 'react';
-import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { takeRemix, type HistoryDraft } from '@/lib/history-remix';
 import { useRecharge } from '@/app/(dashboard)/recharge/recharge-context';
@@ -27,7 +26,7 @@ import { compressImageToWebP, fileToBase64 } from '@/lib/image-compression';
 import { MAX_REFERENCE_IMAGES } from '@/lib/image-limits';
 import type { Generation, SafeImageModel, DailyLimitConfig } from '@/types';
 import { toast } from '@/components/ui/toaster';
-import type { Task } from '@/components/generator/result-gallery';
+import { ResultGallery, type Task } from '@/components/generator/result-gallery';
 import { InlineToggle } from '@/components/generator/inline-toggle';
 import { ReferenceImageInput } from '@/components/generator/reference-image-input';
 import { useSiteConfig } from '@/components/providers/site-config-provider';
@@ -52,16 +51,6 @@ import {
 } from '@/lib/generation-client';
 import { getGenerationErrorCopy } from '@/lib/polling-utils';
 import { DEFAULT_IMAGE_QUALITY, getQualityOptions, resolveImageQuality } from '@/lib/image-quality';
-
-const ResultGallery = dynamic(
-  () => import('@/components/generator/result-gallery').then((mod) => mod.ResultGallery),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="surface p-6 text-sm text-foreground/50">Loading results...</div>
-    ),
-  }
-);
 
 interface DailyUsage {
   imageCount: number;

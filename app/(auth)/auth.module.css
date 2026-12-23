@@ -214,4 +214,4 @@
 :global(:root:not(.dark)) .auth input { background: #f6f9fc; border-color: #cbd9e5; color: #183047; }
 :global(:root:not(.dark)) .secondary, :global(:root:not(.dark)) .auth button[title] { background: #edf3f8; border-color: #cbd9e5; color: #183047; }
 :global(:root:not(.dark)) .switchLink { color: #006c9e; }
-:global(:root:not(.dark)) .brand img:first-child { filter: var(--day-logo); }
+:global(:root:not(.dark)) .brand img { filter: var(--day-logo); }

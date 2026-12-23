@@ -120,13 +120,15 @@
   max-width: 100%;
 }
 .prompt .referencePanel, .dock .advanced {
+  background: var(--studio-bg);
+  border-color: var(--studio-border);
+  box-shadow: 0 12px 36px var(--day-shadow, #0009);
+}
+:global(.dark) .prompt .referencePanel, :global(.dark) .dock .advanced {
   --foreground: 214 42% 94%;
   --border: 213 32% 31%;
   --background: 209 49% 15%;
   --card: 217 36% 13%;
-  background: var(--studio-bg);
-  border-color: var(--studio-border);
-  box-shadow: 0 12px 36px #0009;
 }
 .referencePanel button:hover { border-color: #3494c0; }
 .advanced { right: 15%; flex-wrap: wrap; }
@@ -187,6 +189,7 @@
   .generate span { padding-left: 6px; }
 }
 
+:global(:root:not(.dark)) .fade { background: linear-gradient(0deg, var(--studio-bg), #f5f8fca8 50%, transparent); }
 :global(:root:not(.dark)) .dock { border-color: #c5dce9; box-shadow: 0 12px 40px #254e721a, inset 0 1px #fff; }
 :global(:root:not(.dark)) .prompt textarea { color: #183047; }
 :global(:root:not(.dark)) .prompt textarea::placeholder, :global(:root:not(.dark)) .prompt > span, :global(:root:not(.dark)) .advanced > span { color: #62778b; }

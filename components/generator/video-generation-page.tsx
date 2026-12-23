@@ -2,7 +2,6 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useState, useRef, useEffect, useCallback, useMemo, type ReactNode } from 'react';
-import dynamic from 'next/dynamic';
 import { useRecharge } from '@/app/(dashboard)/recharge/recharge-context';
 import {
   Box, Clock, Frame, Layers, Send, Settings, Wand2, X,
@@ -25,7 +24,7 @@ import { VividVideoForm } from './vivid-video-form';
 import { takeRemix, type HistoryDraft } from '@/lib/history-remix';
 import { InlineToggle } from '@/components/generator/inline-toggle';
 import { ReferenceImageInput } from '@/components/generator/reference-image-input';
-import type { Task } from '@/components/generator/result-gallery';
+import { ResultGallery, type Task } from '@/components/generator/result-gallery';
 import { useSiteConfig } from '@/components/providers/site-config-provider';
 import type { Generation, CharacterCard, SafeVideoModel, DailyLimitConfig } from '@/types';
 import {
@@ -45,16 +44,6 @@ import {
   replaceActiveTasks,
   type ReusableImageReference,
 } from '@/lib/generation-client';
-
-const ResultGallery = dynamic(
-  () => import('@/components/generator/result-gallery').then((mod) => mod.ResultGallery),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="surface p-6 text-sm text-foreground/50">Loading results...</div>
-    ),
-  }
-);
 
 // 每日使用量类型
 interface DailyUsage {

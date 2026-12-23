@@ -27,14 +27,15 @@ export default async function RootLayout({
   const [initialSiteConfig, campaign, popup] = await Promise.all([getPublicSiteConfig(), publicCampaign(), publicPopup()]);
   
   return (
-    <html lang="zh-CN" suppressHydrationWarning>
+    <html lang="zh-CN" className="dark" data-theme="dark" suppressHydrationWarning>
       <head>
         <Script id="theme-init" strategy="beforeInteractive">
           {`
             var theme;
             try { theme = localStorage.getItem('sanhub-theme'); } catch (error) {}
-            var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            var dark = theme === 'dark' || (theme !== 'light' && prefersDark);
+            var dark = theme === 'system'
+              ? window.matchMedia('(prefers-color-scheme: dark)').matches
+              : theme !== 'light';
             document.documentElement.classList.toggle('dark', dark);
             document.documentElement.dataset.theme = dark ? 'dark' : 'light';
           `}

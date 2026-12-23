@@ -18,10 +18,11 @@ export function InlineToggle({
   return (
     <label
       className={cn(
-        'inline-flex h-9 cursor-pointer select-none items-center gap-2 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors',
+        'inline-flex h-9 cursor-pointer select-none items-center gap-2 rounded-lg border px-2.5 py-1 text-[13px] font-medium transition-colors focus-within:ring-2 focus-within:ring-sky-500',
         checked
-          ? 'border-sky-500/30 bg-sky-500/10 text-foreground'
-          : 'border-border/70 bg-card/50 text-foreground/65',
+          ? 'border-sky-400 bg-sky-100 text-sky-900 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-foreground'
+          : 'border-slate-300 bg-white text-slate-700 dark:border-border/70 dark:bg-card/50 dark:text-foreground/65',
+        !disabled && 'hover:border-sky-500',
         disabled && 'cursor-not-allowed opacity-50'
       )}
     >
@@ -35,7 +36,7 @@ export function InlineToggle({
       <span
         className={cn(
           'relative h-5 w-9 rounded-full transition-colors',
-          checked ? 'bg-sky-500/80' : 'bg-background/80'
+          checked ? 'bg-sky-600 dark:bg-sky-500/80' : 'bg-slate-400 dark:bg-background/80'
         )}
       >
         <span

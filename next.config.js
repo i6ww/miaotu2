@@ -53,4 +53,12 @@ const nextConfig = {
   },
 };
 
-module.exports = nextConfig;
+const { PHASE_DEVELOPMENT_SERVER } = require('next/constants');
+
+module.exports = (phase) => {
+  // Keep the studio preview from overwriting the default dev server's manifests.
+  if (phase === PHASE_DEVELOPMENT_SERVER && process.env.PORT === '3178') {
+    return { ...nextConfig, distDir: '.next-dev-3178' };
+  }
+  return nextConfig;
+};

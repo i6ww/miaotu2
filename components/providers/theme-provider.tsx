@@ -40,12 +40,12 @@ function applyTheme(theme: Theme): ResolvedTheme {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>('system');
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('light');
+  const [theme, setThemeState] = useState<Theme>('dark');
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('dark');
 
   useEffect(() => {
     const sync = (value: string | null) => {
-      const next = value === 'light' || value === 'dark' ? value : 'system';
+      const next = value === 'light' || value === 'system' ? value : 'dark';
       setThemeState(next);
       setResolvedTheme(applyTheme(next));
     };

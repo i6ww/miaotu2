@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AccountMenu } from './account-menu';
+import { GroupContact } from './group-contact';
 import {
   Bell, CirclePlus, Coins, History, Image as Picture, Images, LayoutGrid,
   ListChecks, Menu, MessageSquare, User, Video, Workflow,
@@ -92,18 +93,21 @@ export function StudioShell({ user, activePath, children }: StudioShellProps) {
           <button type="button" onClick={() => { setPanel(null); openRecharge(); }} aria-label={'\u5145\u503c'}><CirclePlus size={16} /><span>{'\u5145\u503c'}</span></button>
         </div>
         <AccountMenu user={user} balance={balance} onOpen={() => setPanel(null)} />
-        <nav className={styles.rail} data-open={panel === 'nav'} aria-label={'\u521b\u4f5c\u5de5\u5177'}>
-          {links.map(({ href, icon: Icon, label }) => {
-            if (href === '/chat' && !config.chatPageEnabled) return null;
-            if (href === '/square' && !config.squareEnabled) return null;
-            if (href === '/video/character-card' && !config.characterCardEnabled) return null;
-            return (
-              <Link key={href} href={href} aria-current={href === activePath || (href === '/square' && activePath.startsWith('/square/user/')) ? 'page' : undefined} onClick={() => setPanel(null)}>
-                <Icon size={23} strokeWidth={1.7} />{label}
-              </Link>
-            );
-          })}
-        </nav>
+        <div className={styles.rail} data-open={panel === 'nav'}>
+          <nav className={styles.railLinks} aria-label={'\u521b\u4f5c\u5de5\u5177'}>
+            {links.map(({ href, icon: Icon, label }) => {
+              if (href === '/chat' && !config.chatPageEnabled) return null;
+              if (href === '/square' && !config.squareEnabled) return null;
+              if (href === '/video/character-card' && !config.characterCardEnabled) return null;
+              return (
+                <Link key={href} href={href} aria-current={href === activePath || (href === '/square' && activePath.startsWith('/square/user/')) ? 'page' : undefined} onClick={() => setPanel(null)}>
+                  <Icon size={23} strokeWidth={1.7} />{label}
+                </Link>
+              );
+            })}
+          </nav>
+          <GroupContact />
+        </div>
       </header>
       <main className={styles.main} data-scrollable={['/batch-image', '/recharge', '/billing', '/invite', '/workspace', '/square', '/video/character-card'].includes(activePath) || activePath.startsWith('/square/user/') ? '' : undefined}>
         {children}

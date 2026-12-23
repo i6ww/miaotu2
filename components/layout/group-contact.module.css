@@ -1,0 +1,93 @@
+.contact {
+  position: relative;
+  flex: none;
+  margin: 0 9px;
+  padding: 12px 0 max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  color: var(--day-body, #abb6c6);
+  font-size: 13px;
+}
+.trigger {
+  display: grid;
+  width: 100%;
+  justify-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-radius: 14px;
+  transition: background-color .16s, color .16s;
+}
+.trigger img {
+  width: min(52px, 85%);
+  height: auto;
+  padding: 3px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px var(--studio-border);
+}
+.trigger:hover, .trigger[aria-expanded="true"], .number button {
+  color: var(--day-blue, #55d2ff);
+  background: var(--studio-selected);
+}
+.contact button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.flyout {
+  position: absolute;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 100%;
+  padding-left: 20px;
+}
+.card {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(248px, calc(100vw - 110px));
+  max-height: calc(100dvh - var(--campaign-height) - var(--bar) - 22px);
+  overflow: auto;
+  padding: 16px;
+  color: var(--day-muted, #abb6c6);
+  border: 1px solid var(--studio-border);
+  border-radius: 18px;
+  background: var(--day-panel, #111c28);
+  box-shadow: 0 12px 36px var(--day-shadow, #0008);
+}
+.card strong, .number b { color: var(--day-ink, #f4f7fb); font-size: 16px; }
+.card img {
+  width: min(100%, 214px);
+  height: auto;
+  padding: 6px;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.number {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 4px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.number b { user-select: all; font-variant-numeric: tabular-nums; }
+.number button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 8px;
+  min-width: 68px;
+  min-height: 34px;
+}
+.number button:hover { box-shadow: inset 0 0 0 1px var(--blue); }
+@media (prefers-reduced-motion: no-preference) {
+  .card { transform-origin: left bottom; animation: expand .16s ease-out; }
+  @keyframes expand { from { opacity: 0; transform: scale(.92); } }
+}
+@media (max-height: 540px) {
+  .contact { padding-block: 4px; }
+  .trigger img { width: 36px; }
+  .card { gap: 6px; padding: 10px; }
+  .card img { width: min(100%, max(136px, 100dvh - var(--campaign-height) - var(--bar) - 160px)); }
+}

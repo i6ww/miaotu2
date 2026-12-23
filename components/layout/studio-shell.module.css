@@ -119,11 +119,18 @@
   top: 100%;
   width: var(--rail);
   height: calc(100dvh - var(--campaign-height) - var(--bar));
-  padding: 16px 9px;
-  overflow-y: auto;
-  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
   background: var(--studio-bg);
   border-right: 1px solid var(--line);
+}
+.railLinks {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 16px 9px 4px;
 }
 .rail a {
   display: flex;
@@ -176,7 +183,7 @@
   .credits button { padding: 5px; margin-left: 1px; }
   .notice { right: 3vw; }
   .rail { width: 88px; display: none; box-shadow: 12px 12px 30px #0008; }
-  .rail[data-open="true"] { display: block; }
+  .rail[data-open="true"] { display: flex; }
 }
 @media (max-width: 540px) {
   .credits > svg { display: none; }
