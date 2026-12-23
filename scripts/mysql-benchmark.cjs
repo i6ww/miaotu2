@@ -51,6 +51,37 @@ async function measure(t, adapter, stage, queryLibrary) {
   return values;
 }
 
+async function checkSparseVideos(t, adapter, db) {
+  // Keep the existing baseline intact. Reuse its rows for sparse and empty video feeds.
+  await adapter.execute(`UPDATE generations SET
+    user_id = CASE WHEN created_at <= 1790000001949 THEN 'sparse'
+                   WHEN created_at <= 1790000029688 THEN 'empty' ELSE 'other' END,
+    type = IF(created_at <= 1790000000050, 'sora-video', 'gemini-image')`);
+  const options = { kind: 'video' };
+  const expected = Array.from({ length: 50 }, (_, i) => String(50 - i).padStart(36, '0'));
+  const first = await db.getUserGenerations('sparse', 36, 0, options);
+  const rest = await db.getUserGenerations('sparse', 36, 36, options);
+  assert.deepEqual(first.concat(rest).map(row => row.id), expected);
+  assert.deepEqual(await db.getUserGenerations('empty', 36, 0, options), []);
+  await adapter.execute("UPDATE generations SET status = 'failed', created_at = 1790000000051 WHERE user_id = 'sparse' AND type = 'sora-video'");
+  const failed = { ...options, status: 'failed' };
+  const page = await db.getUserGenerations('sparse', 36, 0, failed);
+  const tail = await db.getUserGenerations('sparse', 36, 36, failed);
+  assert.deepEqual(page.concat(tail).map(row => row.id), expected);
+  assert.deepEqual(await db.getUserGenerations('sparse', 36, 0, { ...options, status: 'completed' }), []);
+  for (const user of ['sparse', 'empty']) {
+    const samples = [];
+    for (let i = 0; i < 21; i++) {
+      const start = performance.now();
+      const videos = await db.getUserGenerations(user, 36, 0, options);
+      if (i) samples.push(performance.now() - start);
+      assert.equal(videos.length, user === 'sparse' ? 36 : 0);
+    }
+    samples.sort((a, b) => a - b);
+    t.diagnostic(`video ${user} p50 ${samples[9].toFixed(2)} p95 ${samples[18].toFixed(2)} ms`);
+  }
+}
+
 async function benchmark(t, adapter, db, queryLibrary) {
   // Pause the isolated fixture after core schema creation to compare the same data and SQL.
   const lock = adapter.withMigrationLock.bind(adapter);
@@ -87,6 +118,7 @@ async function benchmark(t, adapter, db, queryLibrary) {
   }));
   t.diagnostic('100 reads, concurrency 8: ' + Math.round(performance.now() - start) + ' ms');
   assert.equal(adapter.getPoolStats().waiting, 0);
+  await checkSparseVideos(t, adapter, db);
 }
 
 module.exports = { benchmark };

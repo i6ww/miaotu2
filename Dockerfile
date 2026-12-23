@@ -78,6 +78,9 @@ COPY --from=builder /app/node_modules/long ./node_modules/long
 COPY --from=builder /app/node_modules/lru.min ./node_modules/lru.min
 COPY --from=builder /app/node_modules/named-placeholders ./node_modules/named-placeholders
 COPY --from=builder /app/node_modules/sql-escaper ./node_modules/sql-escaper
+COPY --from=builder /app/node_modules/is-property ./node_modules/is-property
+COPY --from=builder /app/node_modules/safer-buffer ./node_modules/safer-buffer
+RUN node -e "require('mysql2/promise')"
 
 # 复制 entrypoint 脚本
 COPY docker-entrypoint.sh /usr/local/bin/

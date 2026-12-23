@@ -1862,10 +1862,18 @@ export async function getUserGenerations(
       break;
   }
 
-  const [rows] = await db.execute(
-    `SELECT * FROM generations WHERE ${whereClauses.join(' AND ')} ORDER BY created_at DESC LIMIT ${safeLimit} OFFSET ${safeOffset}`,
-    values
-  );
+  const where = whereClauses.join(' AND ');
+  const page = `LIMIT ${safeLimit} OFFSET ${safeOffset}`;
+  // Videos can be sparse. Page through the user's covering index before fetching large rows.
+  const sql = options.kind === 'video' && isMySqlDatabase()
+    ? `SELECT g.* FROM (
+         SELECT id, created_at FROM generations FORCE INDEX (idx_gen_user_date)
+         WHERE ${where}
+         ORDER BY created_at DESC, id DESC ${page}
+       ) AS p JOIN generations AS g ON g.id = p.id
+       ORDER BY p.created_at DESC, p.id DESC`
+    : `SELECT * FROM generations WHERE ${where} ORDER BY created_at DESC ${page}`;
+  const [rows] = await db.execute(sql, values);
 
   return (rows as any[]).map(mapGenerationRow);
 }
