@@ -309,3 +309,20 @@
   .modal .amounts button { padding: 10px 8px; }
   .close { top: 14px; margin: 14px 14px 0 -52px; width: 36px; height: 36px; }
 }
+
+:global(:root:not(.dark)) .balance { color: #536e86; }
+:global(:root:not(.dark)) .balance strong { color: #183047; }
+:global(:root:not(.dark)) .online, :global(:root:not(.dark)) .redeem { background: #fff; }
+:global(:root:not(.dark)) .amounts button, :global(:root:not(.dark)) .methods button, :global(:root:not(.dark)) .custom, :global(:root:not(.dark)) .redeem input { background: #f6f9fc; border-color: #cbd9e5; color: #183047; }
+:global(:root:not(.dark)) .amounts span, :global(:root:not(.dark)) .amounts small { color: #536e86; }
+:global(:root:not(.dark)) .custom span { color: #183047; border-color: #d5e1ed; }
+:global(:root:not(.dark)) .amounts button[aria-pressed="true"] span { color: #17435b; }
+:global(:root:not(.dark)) .modal { background: #fff; color: #183047; border-color: #d5e1ed; box-shadow: 0 24px 96px #254e7228; }
+:global(:root:not(.dark)) .close { color: #324e68; background: #f4f8fb; border-color: #cbd9e5; }
+:global(:root:not(.dark)) .close:hover { background: #eaf3f9; }
+:global(:root:not(.dark)) .order { color: #536e86; }
+:global(:root:not(.dark)) .order strong { color: #183047; }
+:global(:root:not(.dark)) .order > button:not(.submit),
+:global(:root:not(.dark)) .completed button { color: #006c9e; }
+:global(:root:not(.dark)) .shortfall { color: #96500c; background: #fff2db; }
+:global(:root:not(.dark)) .completed { color: #08765e; background: #def8ef; }

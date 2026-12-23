@@ -1,4 +1,11 @@
 .bar { flex: none; }
+:global(:root:not(.dark)) .actions button { color: #536e86; }
+:global(:root:not(.dark)) .actions button:hover { color: #006c9e; }
+:global(:root:not(.dark)) .actions [aria-pressed="true"] { color: #006c9e; }
+:global(:root:not(.dark)) .scales { border-color: #d5e1ed; }
+:global(:root:not(.dark)) .scroll > a { color: #536e86; }
+:global(:root:not(.dark)) .empty strong { color: #183047; }
+:global(:root:not(.dark)) .card, :global(:root:not(.dark)) .job { background: #fff; }
 .actions, .scales, .actions button, .caption, .empty, .job, .job button {
   display: flex;
   align-items: center;
@@ -151,3 +158,13 @@
   .actions { gap: 0; }
   .actions button { padding: 0 5px; }
 }
+
+:global(:root:not(.dark)) .card,
+:global(:root:not(.dark)) .job { background: #fff; border-color: #d5e1ed; }
+:global(:root:not(.dark)) .cover { background: radial-gradient(ellipse at top, #f1f6fa, #e5edf4); }
+:global(:root:not(.dark)) .caption { background: linear-gradient(transparent, #fffF 38%, #fff 100%); }
+:global(:root:not(.dark)) .caption strong { color: #183047; }
+:global(:root:not(.dark)) .caption span,
+:global(:root:not(.dark)) .job span { color: #536e86; }
+:global(:root:not(.dark)) .caption button:hover { color: #006c9e; }
+:global(:root:not(.dark)) .job > svg { color: #006c9e; }

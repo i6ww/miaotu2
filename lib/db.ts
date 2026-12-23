@@ -7,6 +7,9 @@ import { generateId } from './utils';
 import bcrypt from 'bcryptjs';
 import { getDatabaseAdapter as getAdapter, databaseState, type SchemaConnection, type GuardedUpdate } from './db-adapter';
 import { migrate, ensureColumns, ensureIndexes, extendEnum, addQueryIndexes } from './db-migrations';
+import { installInvitations } from './invite-schema';
+import { defaultPolicy, invitePolicy } from './invite-policy';
+import { registerAccount, settleInvite } from './invitations';
 import { cache, CacheKeys, CacheTTL, withCache } from './cache';
 import { buildSafeVideoModels } from './video-model-normalizer';
 import { queryLibrary, type HistoryItem, type HistoryResult } from './history-query';
@@ -463,6 +466,10 @@ const migrations = [
   { version: 'core-001-schema', apply: installSchema },
   { version: 'core-002-generations', apply: upgradeGenerations },
   { version: 'core-003-indexes', apply: (db: SchemaConnection) => addQueryIndexes(db, isMySqlDatabase()) },
+  { version: 'core-004-invitations', apply: installInvitations },
+  { version: 'core-005-invite-eligibility', apply: async (db: SchemaConnection) => {
+    await ensureColumns(db, isMySqlDatabase(), 'invite_relations', ['reward_eligible INT NOT NULL DEFAULT 0']);
+  } },
 ];
 
 export async function initializeDatabase(): Promise<void> {
@@ -486,7 +493,8 @@ export async function createUser(
   password: string,
   name: string,
   role: 'user' | 'admin' = 'user',
-  balance?: number
+  balance?: number,
+  invitation?: { code: string; verified: boolean }
 ): Promise<User> {
   await initializeDatabase();
   const db = getAdapter();
@@ -516,11 +524,7 @@ export async function createUser(
     updatedAt: now,
   };
 
-  await db.execute(
-    `INSERT INTO users (id, email, password, name, role, balance, disabled, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [user.id, user.email, user.password, user.name, user.role, user.balance, user.disabled, user.createdAt, user.updatedAt]
-  );
+  await registerAccount(user, invitation?.code || '', invitation?.verified ?? false, config.inviteSettings);
 
   return user;
 }
@@ -946,6 +950,8 @@ export async function getRecentPaymentOrders(
 }
 
 export async function getPaymentOrdersForAdmin(options: {
+  provider?: PaymentOrder['provider'] | 'cash';
+  paymentType?: string;
   limit?: number;
   offset?: number;
   search?: string;
@@ -959,6 +965,17 @@ export async function getPaymentOrdersForAdmin(options: {
   const safeOffset = Math.max(Number(options.offset) || 0, 0);
   const whereClauses: string[] = [];
   const values: unknown[] = [];
+
+  if (options.provider === 'cash') {
+    whereClauses.push("p.provider IN ('easypay','alipay')");
+  } else if (options.provider) {
+    whereClauses.push('p.provider = ?');
+    values.push(options.provider);
+  }
+  if (options.paymentType) {
+    whereClauses.push('p.payment_type = ?');
+    values.push(options.paymentType);
+  }
 
   if (options.status && options.status !== 'all') {
     whereClauses.push('p.status = ?');
@@ -995,7 +1012,7 @@ export async function getPaymentOrdersForAdmin(options: {
      FROM payment_orders p
      LEFT JOIN users u ON p.user_id = u.id
      ${whereSql}
-     ORDER BY p.created_at DESC
+     ORDER BY COALESCE(NULLIF(p.paid_at, 0), p.created_at) DESC, p.id DESC
      LIMIT ${safeLimit} OFFSET ${safeOffset}`,
     values
   );
@@ -1008,6 +1025,15 @@ export async function getPaymentOrdersForAdmin(options: {
     })),
     total: Number((countRows as any[])[0]?.count || 0),
   };
+}
+
+// Referral failures must not turn a paid order or completed work into a failed task.
+async function rewardInvite(kind: 'creation' | 'payment', id: string) {
+  try {
+    await settleInvite({ kind, id }, getSystemConfig);
+  } catch (error) {
+    console.error('[Invite] Settlement failed', kind, id, error);
+  }
 }
 
 export async function completePaymentOrder(input: {
@@ -1035,6 +1061,7 @@ export async function completePaymentOrder(input: {
         onMissing: new Error('Payment user not found'),
       },
     ]);
+    await rewardInvite('payment', order.id);
     return { credited: true };
   } catch (error) {
     if (error !== alreadyProcessed) throw error;
@@ -1154,6 +1181,7 @@ export async function saveGeneration(
     ]
   );
 
+  if (gen.status === 'completed') await rewardInvite('creation', gen.id);
   return gen;
 }
 
@@ -1242,6 +1270,7 @@ export async function updateGeneration(
     values
   );
 
+  if (updates.status === 'completed') await rewardInvite('creation', id);
   return getGeneration(id);
 }
 
@@ -1346,6 +1375,7 @@ export async function settleVividVideoSave(
     });
   }
   await getAdapter().executeGuardedUpdates(updates);
+  if (retry) await rewardInvite('creation', record.id);
 }
 
 export async function refundGenerationBalance(
@@ -1532,7 +1562,9 @@ export async function completeGenerationJob(
        WHERE id = ? AND status = 'running' AND locked_by = ?`,
       [now, now, jobId, workerId]
     );
-    return getAffectedRows(result) > 0;
+    if (getAffectedRows(result) <= 0) return false;
+    await rewardInvite('creation', generationId);
+    return true;
   }
 
   const fields: string[] = ['g.updated_at = ?', 'g.status = ?'];
@@ -1575,7 +1607,9 @@ export async function completeGenerationJob(
        AND g.id = ?`,
     values
   );
-  return getAffectedRows(result) > 0;
+  if (getAffectedRows(result) <= 0) return false;
+  await rewardInvite('creation', generationId);
+  return true;
 }
 
 export async function failGenerationJob(
@@ -2564,6 +2598,7 @@ export async function getSystemConfig(): Promise<SystemConfig> {
           rewardEnabled: true,
           inviteeBonusPoints: 100,
           inviterBonusPoints: 50,
+          policy: defaultPolicy,
         },
         emailVerification: defaultEmailVerificationConfig(),
         payment: defaultPaymentConfig(),
@@ -2659,8 +2694,9 @@ export async function getSystemConfig(): Promise<SystemConfig> {
       inviteSettings: {
         enabled: row.invite_enabled !== 0,
         rewardEnabled: row.invite_reward_enabled !== 0,
-        inviteeBonusPoints: Number(row.invite_invitee_bonus) || 100,
-        inviterBonusPoints: Number(row.invite_inviter_bonus) || 50,
+        inviteeBonusPoints: Number(row.invite_invitee_bonus ?? 100),
+        inviterBonusPoints: Number(row.invite_inviter_bonus ?? 50),
+        policy: invitePolicy(row.invite_policy),
       },
       emailVerification: resolveEmailVerificationConfig(row),
       payment: resolvePaymentConfig(row),
@@ -2853,6 +2889,10 @@ export async function updateSystemConfig(
   }
   if (updates.inviteSettings) {
     const inviteSettings = updates.inviteSettings;
+    if (inviteSettings.policy) {
+      fields.push('invite_policy = ?');
+      values.push(JSON.stringify(invitePolicy(inviteSettings.policy)));
+    }
     if (inviteSettings.enabled !== undefined) {
       fields.push('invite_enabled = ?');
       values.push(inviteSettings.enabled ? 1 : 0);

@@ -1,23 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const ts = require('typescript');
-
-const modules = new Map();
-function load(name) {
-  if (modules.has(name)) return modules.get(name);
-  if (!name.startsWith('@/')) return require(name);
-  const filename = path.join(__dirname, '..', name.slice(2) + '.ts');
-  const { outputText } = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
-  });
-  const exports = {};
-  modules.set(name, exports);
-  const local = id => id.startsWith('.') ? load(path.posix.join(path.posix.dirname(name), id)) : load(id);
-  new Function('exports', 'require', outputText)(exports, local);
-  return exports;
-}
+const load = require('./load-project.cjs');
+const { modules } = load;
 
 process.env.DB_TYPE = 'sqlite';
 process.env.SQLITE_PATH = ':memory:';
@@ -310,6 +294,57 @@ async function checkOverview(adapter) {
   const limited = await getAdminOverview(range, false);
   assert.equal(limited.live, null);
   assert.deepEqual(limited.channels, []);
+  const { getStatsReport, statsRange } = load('@/lib/admin-overview');
+  assert.equal(statsRange(null, 91), null);
+  assert.equal(statsRange(null, 1.5), null);
+  assert.equal(statsRange('2025-02-29', 30, start), null);
+  assert.equal(statsRange(null, 90, start).start, range.end - 90 * 86400000);
+  const period = statsRange(null, 7, start);
+  for (const [id, status, timestamp] of [
+    ['yesterday', 'succeeded', start - 1], ['older', 'succeeded', period.start - 1],
+    ['outside', 'succeeded', range.end], ['waiting', 'pending', start + 10], ['error', 'failed', start + 11],
+  ]) {
+    await adapter.execute(`INSERT INTO payment_orders
+      (id,user_id,out_trade_no,provider,payment_type,amount_cents,paid_amount_cents,points,status,created_at,paid_at,updated_at)
+      VALUES (?,'u',?,'easypay','wxpay',100,90,100,?,?,?,?)`,
+      [id, id, status, timestamp, status === 'succeeded' ? timestamp : 0, timestamp]);
+  }
+  const stats = await getStatsReport(period);
+  assert.equal(stats.daily.length, 14);
+  assert.equal(stats.daily.at(-1).tasks, 2);
+  assert.equal(stats.daily.at(-1).cents, 300);
+  assert.equal(stats.daily.at(-1).payers, 1);
+  assert.equal(stats.daily.at(-2).cents, 90);
+  assert.equal(stats.daily.at(-8).cents, 90);
+  assert.equal(stats.payers, 1);
+  assert.equal(stats.previousPayers, 1);
+  assert.equal(stats.channels.reduce((sum, c) => sum + c.cents, 0), 390);
+  assert.equal(stats.channels.reduce((sum, c) => sum + c.total, 0), 3);
+  const quarter = statsRange(null, 90, start);
+  await adapter.execute(`INSERT INTO generations
+    (id,user_id,type,status,created_at,updated_at,cost)
+    VALUES ('comparison','u','sora-image','completed',?,?,17)`, [quarter.start - 1, quarter.start]);
+  const full = await getStatsReport(quarter);
+  const chart = await getStatsReport(quarter, { currentPointsOnly: true });
+  assert.equal(chart.daily.length, 180);
+  assert.equal(full.daily[89].points, 17);
+  assert.equal(chart.daily[89].tasks, 1);
+  assert.equal(chart.daily[179].points, 20);
+  assert.deepEqual(chart, {
+    ...full,
+    daily: full.daily.map((row, i) => i < 90 ? { ...row, points: null } : row),
+  });
+  const orders = { startTime: period.start, endTime: period.end - 1 };
+  const cash = await db.getPaymentOrdersForAdmin({ ...orders, provider: 'cash', limit: 2 });
+  assert.equal(cash.total, 5);
+  assert.deepEqual(cash.orders.map(order => order.id), ['error', 'waiting']);
+  const byMethod = await db.getPaymentOrdersForAdmin({
+    ...orders, provider: 'easypay', paymentType: 'wxpay', status: 'succeeded', search: 'yester',
+  });
+  assert.deepEqual(byMethod.orders.map(o => o.id), ['yesterday']);
+  for (const provider of ['redemption', 'manual']) {
+    assert.equal((await db.getPaymentOrdersForAdmin({ ...orders, provider })).total, 1);
+  }
   await checkAdminMedia(adapter);
 }
 
@@ -356,7 +391,7 @@ if (process.env.STUDIO_TEST_MYSQL === '1') {
     adapters.databaseState.version = undefined;
     adapters.databaseState.codesVersion = undefined;
     await codes.initializeCodesTables();
-    assert.equal((await adapter.execute('SELECT version FROM studio_schema_migrations'))[0].length, 4);
+    assert.equal((await adapter.execute('SELECT version FROM studio_schema_migrations'))[0].length, 6);
     const [orders] = await adapter.execute('SELECT provider,points FROM payment_orders');
     assert.deepEqual(orders, [{ provider: 'redemption', points: 44 }]);
   });

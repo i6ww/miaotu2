@@ -83,7 +83,7 @@
 .identity { margin-bottom: 14px; font-size: 15px; }
 .identity small { color: #26c5ff; background: #05345e; white-space: nowrap; margin-left: auto; }
 .identity span:nth-child(2), .account span:nth-child(2) { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
-.footer a { border-radius: 8px; height: 34px; color: #36c8ff; font-size: 14px; background: #092137; justify-content: center; }
+.footer a { border-radius: 8px; height: 46px; color: #36c8ff; font-size: 16px; background: #092137; justify-content: center; font-weight: 600; }
 .shell[data-compact=true] .nav a, .shell[data-compact=true] .logo { justify-content: center; padding: 0; }
 .shell[data-compact=true] .nav { padding: 0 0 12px; }
 .shell[data-compact=true] .nav section { border-bottom: 1px solid var(--line); padding: 10px 0; }
@@ -127,7 +127,7 @@
 }
 .menu [role=menuitem] { padding: 10px 12px; outline: none; border-radius: 7px; font-size: 14px; cursor: pointer; }
 .main { padding: clamp(16px, 1.45vw, 32px); min-height: calc(100dvh - var(--bar)); }
-.main:not(:has([data-overview], [data-generations])) { color: hsl(var(--foreground)); background: hsl(var(--background)); }
+.main:not(:has([data-overview], [data-generations], [data-stats])) { color: hsl(var(--foreground)); background: hsl(var(--background)); }
 :global(.dark) .main { --background: 212 80% 7%; --card: 209 67% 12%; --border: 206 51% 23%; --input: 209 57% 16%; }
 .overlay, .drawer { position: fixed; inset: 0; z-index: 80; }
 .overlay { background: #000b; }
@@ -154,3 +154,19 @@
   .trail span, .trail svg, .status, .account span:nth-child(2) { display: none; }
   .top, .actions { gap: 8px; }
 }
+
+:global(:root:not(.dark)) .shell, :global(:root:not(.dark)) .drawer, :global(:root:not(.dark)) .menu { --line: #d5e1ed; --ice: #405a72; color: #183047; background: #fff; }
+:global(:root:not(.dark)) .shell { background: #f1f6fb; }
+:global(:root:not(.dark)) .sidebar, :global(:root:not(.dark)) .drawer { background: linear-gradient(165deg,#fff,#f1f6fb); }
+:global(:root:not(.dark)) .logo { border-color: #dce5ee; }
+:global(:root:not(.dark)) .nav h2 { color: #62778b; }
+:global(:root:not(.dark)) .nav a { color: #405a72; }
+:global(:root:not(.dark)) .nav a:hover, :global(:root:not(.dark)) .footer a:hover, :global(:root:not(.dark)) .menu [role=menuitem]:focus, :global(:root:not(.dark)) .top button:hover { color: #183047; background-color: #eaf3f9; }
+:global(:root:not(.dark)) .nav a[aria-current=page] { color: #006c9e; background: #e3f2f9; box-shadow: inset 4px 0 #0ea0d3; }
+:global(:root:not(.dark)) .footer a { background: #eaf3f9; color: #006c9e; }
+:global(:root:not(.dark)) .top { background: #fff; border-color: #dce5ee; color: #405a72; }
+:global(:root:not(.dark)) .trail b, :global(:root:not(.dark)) .actions { color: #183047; }
+:global(:root:not(.dark)) .actions button, :global(:root:not(.dark)) .summary { color: #536e86; }
+:global(:root:not(.dark)) .account span:nth-child(2) { color: #183047; }
+:global(:root:not(.dark)) .menu { border-color: #d5e1ed; box-shadow: 0 12px 40px #254e7228; }
+:global(:root:not(.dark)) .overlay { background: #17345061; }

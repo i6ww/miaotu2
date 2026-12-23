@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { getStatsOverview } from '@/lib/db-codes';
+import { getStatsOverview, initializeCodesTables } from '@/lib/db-codes';
+import { getPaymentOrdersForAdmin } from '@/lib/db';
+import { getStatsReport, statsRange } from '@/lib/admin-overview';
 import type { PaymentOrderStatus } from '@/types';
 
 export const dynamic = 'force-dynamic';
@@ -23,6 +25,37 @@ export async function GET(request: Request) {
       ? (rawPaymentStatus as PaymentOrderStatus | 'all')
       : 'all';
     const paymentSearch = (searchParams.get('paymentSearch') || '').trim();
+    const view = searchParams.get('view');
+    if (view === 'report' || view === 'orders') {
+      const range = statsRange(searchParams.get('date'), Number(searchParams.get('days') ?? 30));
+      if (!range) return NextResponse.json({ error: 'Invalid date range' }, { status: 400 });
+      if (view === 'report') {
+        const report = await getStatsReport(range, {
+          currentPointsOnly: searchParams.get('points') === 'current',
+          signal: request.signal,
+        });
+        return NextResponse.json(report);
+      }
+
+      const provider = searchParams.get('provider') || 'cash';
+      if (provider !== 'cash' && provider !== 'manual' && provider !== 'redemption' &&
+          provider !== 'alipay' && provider !== 'easypay') {
+        return NextResponse.json({ error: 'Invalid payment provider' }, { status: 400 });
+      }
+      if (!Number.isSafeInteger(paymentOffset) || !Number.isInteger(paymentPage) || !Number.isInteger(paymentLimit)) {
+        return NextResponse.json({ error: 'Invalid pagination' }, { status: 400 });
+      }
+      await initializeCodesTables();
+      const { orders, total } = await getPaymentOrdersForAdmin({
+        provider, paymentType: searchParams.get('paymentType') || undefined,
+        limit: paymentLimit, offset: paymentOffset, search: paymentSearch, status: paymentStatus,
+        startTime: range.start, endTime: range.end - 1,
+      });
+      return NextResponse.json({
+        total,
+        orders: orders.map(({ rawNotify: _notify, ...order }) => order),
+      });
+    }
     const paymentStartTime = Number(searchParams.get('paymentStartTime')) || undefined;
     const paymentEndTime = Number(searchParams.get('paymentEndTime')) || undefined;
 
@@ -36,6 +69,7 @@ export async function GET(request: Request) {
     });
     return NextResponse.json({ success: true, data: stats });
   } catch (error) {
+    if (request.signal.aborted) return new Response(null, { status: 499 });
     console.error('Get stats error:', error);
     return NextResponse.json({ error: '获取统计失败' }, { status: 500 });
   }

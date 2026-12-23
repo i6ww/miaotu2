@@ -1,4 +1,6 @@
 import { getDatabaseAdapter } from './db-adapter';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { initializeDatabase, getPendingGenerationCounts } from './db';
 import type { PaymentOrderStatus } from '@/types';
 
@@ -14,6 +16,11 @@ async function rows<T>(sql: string, args: number[] = []) {
 
 export function overviewRange(date: string | null, days: number, now = Date.now()) {
   if (![1, 7, 30].includes(days)) return null;
+  return statsRange(date, days, now);
+}
+
+export function statsRange(date: string | null, days: number, now = Date.now()) {
+  if (!Number.isInteger(days) || days < 1 || days > 90) return null;
   const today = new Date(now + offset).toISOString().slice(0, 10);
   const last = date ?? today;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(last) || last > today || last < '1970-01-01') return null;
@@ -49,40 +56,121 @@ export async function generationMetrics(now = Date.now()) {
   return { days, imageCount, videoCount };
 }
 
-async function dailyOverview({ end, days }: Range) {
-  const length = Math.max(30, days * 2);
+// A synchronous SQLite scan must not stall other requests. A separate process
+// can also be stopped while the native driver is still inside a long read.
+const runFile = promisify(execFile);
+const sqliteRead = `
+  const Database = require('better-sqlite3');
+  const [file, sql, params] = process.argv.slice(1);
+  const db = new Database(file, { readonly: true, fileMustExist: true });
+  try {
+    process.stdout.write(JSON.stringify(db.prepare(sql).all(...JSON.parse(params))));
+  } finally {
+    db.close();
+  }
+`;
+
+type ReportOptions = { currentPointsOnly?: boolean; signal?: AbortSignal };
+type GenerationDay = {
+  stamp: number; images: number; videos: number; points: number;
+  failed?: number; completed?: number; elapsed?: number; timed?: number;
+};
+
+async function reportGenerations(sql: string, params: number[], signal?: AbortSignal): Promise<GenerationDay[]> {
+  const file = process.env.SQLITE_PATH || './data/sanhub.db';
+  if (process.env.DB_TYPE?.toLowerCase() === 'mysql' || file === ':memory:') {
+    return rows<GenerationDay>(sql, params);
+  }
+  const { stdout } = await runFile(process.execPath, ['-e', sqliteRead, '--', file, sql, JSON.stringify(params)], {
+    signal, timeout: 20_000, windowsHide: true,
+  });
+  return JSON.parse(stdout);
+}
+
+async function dailyOverview({ end, days, start }: Range, report?: ReportOptions) {
+  const detailed = !!report;
+  const length = detailed ? days * 2 : Math.max(30, days * 2);
   const from = end - length * day;
   const data = Array.from({ length }, (_, i) => ({
     date: new Date(from + i * day + offset).toISOString().slice(0, 10),
-    images: 0, videos: 0, failed: 0, completed: 0, elapsed: 0, timed: 0, users: 0, cents: 0,
+    images: 0, videos: 0, failed: 0, completed: 0, elapsed: 0, timed: 0, users: 0, cents: 0, payers: 0, points: 0,
   }));
   // Integer buckets keep calendar boundaries independent of the database time zone.
   const bucket = (field: string) => `(${field} + ${offset}) - ((${field} + ${offset}) % ${day})`;
   const index = (value: number) => (Number(value) - offset - from) / day;
-  const daily = await rows<{
-    stamp: number; images: number; videos: number; failed: number; completed: number; elapsed: number; timed: number;
-  }>(`SELECT ${bucket('created_at')} AS stamp,
+  const counts = `SELECT ${bucket('created_at')} AS stamp,
       COUNT(CASE WHEN type LIKE '%-image' THEN 1 END) AS images,
-      COUNT(CASE WHEN type LIKE '%-video' THEN 1 END) AS videos,
+      COUNT(CASE WHEN type LIKE '%-video' THEN 1 END) AS videos`;
+  const grouped = `FROM generations WHERE created_at >= ? AND created_at < ? AND ${media} GROUP BY stamp`;
+  let daily: GenerationDay[];
+  if (report) {
+    // The comparison chart needs only counts. On SQLite, use the covering
+    // (type, created_at) index without depending on a particular index name.
+    const previous = process.env.DB_TYPE?.toLowerCase() === 'mysql'
+      ? grouped
+      : `FROM generations WHERE type IN (SELECT DISTINCT type FROM generations WHERE ${media})
+         AND created_at >= ? AND created_at < ? GROUP BY stamp`;
+    const totals = `${counts}, SUM(cost) AS points ${grouped}`;
+    daily = report.currentPointsOnly
+      ? await reportGenerations(`${counts}, NULL AS points ${previous} UNION ALL ${totals}`,
+          [from, start, start, end], report.signal)
+      : await reportGenerations(totals, [from, end], report.signal);
+  } else {
+    daily = await rows<GenerationDay>(`${counts}, 0 AS points,
       COUNT(CASE WHEN status = 'failed' THEN 1 END) AS failed,
       COUNT(CASE WHEN status = 'completed' THEN 1 END) AS completed,
       SUM(CASE WHEN status = 'completed' AND updated_at > created_at THEN updated_at - created_at ELSE 0 END) AS elapsed,
       COUNT(CASE WHEN status = 'completed' AND updated_at > created_at THEN 1 END) AS timed
-    FROM generations WHERE created_at >= ? AND created_at < ? AND ${media} GROUP BY stamp`, [from, end]);
+      ${grouped}`, [from, end]);
+  }
   for (const row of daily) {
     const entry = data[index(row.stamp)];
-    for (const key of ['images', 'videos', 'failed', 'completed', 'elapsed', 'timed'] as const) entry[key] = Number(row[key]);
+    entry.points = Number(row.points || 0);
+    for (const key of ['images', 'videos', 'failed', 'completed', 'elapsed', 'timed'] as const) entry[key] = Number(row[key] ?? 0);
   }
   const users = await rows<{ stamp: number; total: number }>(
     `SELECT ${bucket('created_at')} AS stamp, COUNT(*) AS total FROM users
      WHERE created_at >= ? AND created_at < ? GROUP BY stamp`, [from, end]);
   for (const row of users) data[index(row.stamp)].users = Number(row.total);
-  const cash = await rows<{ stamp: number; cents: number }>(
-    `SELECT ${bucket('paid_at')} AS stamp, SUM(paid_amount_cents) AS cents FROM payment_orders
+  const cash = await rows<{ stamp: number; cents: number; payers: number }>(
+    `SELECT ${bucket('paid_at')} AS stamp, SUM(paid_amount_cents) AS cents,
+       ${detailed ? 'COUNT(DISTINCT user_id)' : '0'} AS payers FROM payment_orders
      WHERE ${paidChannels} AND status = 'succeeded' AND paid_at >= ? AND paid_at < ? GROUP BY stamp`, [from, end]);
-  for (const row of cash) data[index(row.stamp)].cents = Number(row.cents);
+  for (const row of cash) {
+    const entry = data[index(row.stamp)];
+    entry.cents = Number(row.cents);
+    entry.payers = Number(row.payers);
+  }
   return data;
 }
+
+export async function getStatsReport(range: Range, options: ReportOptions = {}) {
+  await initializeDatabase();
+  const { start, end, days } = range;
+  const daily = await dailyOverview(range, options);
+  // Count each payer once per period, even across days and providers.
+  const [people] = await rows<{ current_count: number; previous_count: number }>(
+    `SELECT COUNT(DISTINCT CASE WHEN paid_at >= ? THEN user_id END) AS current_count,
+            COUNT(DISTINCT CASE WHEN paid_at < ? THEN user_id END) AS previous_count
+     FROM payment_orders WHERE ${paidChannels} AND status = 'succeeded' AND paid_at >= ? AND paid_at < ?`,
+    [start, start, start - days * day, end]);
+  const methods = await rows<{ provider: string; payment_type: string; cents: number; total: number }>(
+    `SELECT provider, payment_type,
+       SUM(CASE WHEN status = 'succeeded' AND paid_at >= ? THEN paid_amount_cents ELSE 0 END) AS cents,
+       COUNT(CASE WHEN status = 'succeeded' AND paid_at >= ? THEN 1 END) AS total
+     FROM payment_orders WHERE ${paidChannels} AND COALESCE(NULLIF(paid_at, 0), created_at) >= ?
+       AND COALESCE(NULLIF(paid_at, 0), created_at) < ? GROUP BY provider, payment_type`, [start, start, start, end]);
+  return {
+    daily: daily.map(({ date, cents, users, payers, images, videos, points }, i) =>
+      ({ date, cents, users, payers, images, videos, points: options.currentPointsOnly && i < days ? null : points, tasks: images + videos })),
+    payers: Number(people.current_count), previousPayers: Number(people.previous_count),
+    channels: methods.map(m => ({
+      provider: m.provider, paymentType: m.payment_type, cents: Number(m.cents), total: Number(m.total),
+    })).sort((a, b) => b.cents - a.cents || a.paymentType.localeCompare(b.paymentType)),
+  };
+}
+
+export type StatsReport = Awaited<ReturnType<typeof getStatsReport>>;
 
 async function channelOverview({ start, end }: Range) {
   const channels = await rows<{ id: string; name: string; kind: 'image' | 'video'; enabled: number }>(

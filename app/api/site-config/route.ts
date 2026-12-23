@@ -21,7 +21,7 @@ export async function GET() {
         gachaEnabled: config.featureFlags.gachaEnabled,
         characterCardEnabled: config.featureFlags.characterCardEnabled,
         inviteEnabled: config.inviteSettings.enabled,
-        inviteRewardEnabled: config.inviteSettings.rewardEnabled,
+        inviteRewardEnabled: config.inviteSettings.rewardEnabled && (!config.inviteSettings.policy.requireVerified || config.emailVerification.enabled),
         inviteeBonusPoints: config.inviteSettings.inviteeBonusPoints,
         inviterBonusPoints: config.inviteSettings.inviterBonusPoints,
         emailVerificationEnabled: config.emailVerification.enabled,

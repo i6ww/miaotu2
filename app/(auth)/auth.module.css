@@ -201,3 +201,17 @@
   .panel input[maxlength="4"] + div > div { width: 98px; }
   .panel input[maxlength="4"] + div > div svg { width: 100%; }
 }
+
+:global(:root:not(.dark)) .auth {
+  --background: 210 30% 98%; --foreground: 222 38% 12%; --card: 0 0% 100%;
+  --input: 210 30% 97%; --border: 214 22% 82%; --muted-foreground: 220 12% 45%;
+  background: #f1f6fb; color: #183047; color-scheme: light;
+}
+:global(:root:not(.dark)) .space { background: radial-gradient(ellipse 62% 3% at 50% var(--horizon), #0ea0d338, transparent), radial-gradient(ellipse 63% 24% at 50% var(--horizon), #0ea0d322, transparent), linear-gradient(#edf5fb, #e2eef7 var(--horizon), #f5f8fc); }
+:global(:root:not(.dark)) .space::before { background: linear-gradient(to right, #174b6b0d 1px, transparent 1px) center / 84px 100%, linear-gradient(to top, #174b6b0a 1px, transparent 1px) center bottom / 100% 84px; }
+:global(:root:not(.dark)) .panel { background: linear-gradient(160deg, #fff, #f8fbfd 60%, #f1f7fb) padding-box, linear-gradient(140deg, #fff, #d8e7f1 36%, #0ea0d344 69%, #fff) border-box; box-shadow: 0 30px 70px #254e7225, 0 4px 18px #254e7212; }
+:global(:root:not(.dark)) .heading p, :global(:root:not(.dark)) .panel label { color: #405a72; }
+:global(:root:not(.dark)) .auth input { background: #f6f9fc; border-color: #cbd9e5; color: #183047; }
+:global(:root:not(.dark)) .secondary, :global(:root:not(.dark)) .auth button[title] { background: #edf3f8; border-color: #cbd9e5; color: #183047; }
+:global(:root:not(.dark)) .switchLink { color: #006c9e; }
+:global(:root:not(.dark)) .brand img:first-child { filter: var(--day-logo); }

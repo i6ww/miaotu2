@@ -57,6 +57,21 @@
 .tableWrap .prompt { white-space: normal; min-width: 210px; max-width: 320px; overflow-wrap: anywhere; color: #b7c7dc; }
 .prompt summary { cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .prompt details[open] summary { color: #56d5ff; }
+:global(:root:not(.dark)) .page { --foreground: 222 38% 12%; --card: 0 0% 100%; --input: 210 30% 97%; --border: 214 22% 86%; --muted-foreground: 220 12% 45%; color-scheme: light; }
+:global(:root:not(.dark)) .panel, :global(:root:not(.dark)) .invitation, :global(:root:not(.dark)) .redeem { background: #fff; border-color: #d5e1ed; }
+:global(:root:not(.dark)) .toolbar { color: #536e86; }
+:global(:root:not(.dark)) .toolbar button:hover { background: #eaf3f9; }
+:global(:root:not(.dark)) .toolbar [aria-pressed="true"] { color: #006c9e; background: #e1f2fa; border-color: #b7ddeb; }
+:global(:root:not(.dark)) .tableWrap th { background: #edf3f8; color: #405a72; }
+:global(:root:not(.dark)) .tableWrap th, :global(:root:not(.dark)) .tableWrap td { border-color: #dce5ee; }
+:global(:root:not(.dark)) .tableWrap td, :global(:root:not(.dark)) .tableWrap .prompt { color: #324e68; }
+:global(:root:not(.dark)) .tableWrap tr:hover td { background: #f1f7fb; }
+:global(:root:not(.dark)) .columns p { color: #536e86; }
+:global(:root:not(.dark)) .code { background: #f4f8fb; border-color: #b9d0df; }
+:global(:root:not(.dark)) .tableWrap [data-state] { background: #e1f2fa; color: #006c9e; }
+:global(:root:not(.dark)) .tableWrap [data-state="failed"] { color: #a52e3d; background: #ffebee; }
+:global(:root:not(.dark)) .tableWrap [data-state="cancelled"] { color: #536e86; background: #edf3f8; }
+:global(:root:not(.dark)) .tableWrap [data-state="succeeded"], :global(:root:not(.dark)) .tableWrap [data-state="completed"] { background: #def8ef; color: #08765e; }
 .prompt p { white-space: pre-wrap; max-height: 180px; overflow-y: auto; margin-top: 10px; }
 .tableWrap [data-state] { font-size: 13px; padding: 4px 9px; background: #193247; color: #7bdcff; border-radius: 7px; }
 .tableWrap [data-state="failed"] { color: #ffa7ab; background: #39212e; }

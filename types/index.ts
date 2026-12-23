@@ -404,6 +404,7 @@ export interface FeatureFlagsConfig {
 }
 
 export interface InviteSettingsConfig {
+  policy: import('../lib/invite-policy').InvitePolicy;
   enabled: boolean;
   rewardEnabled: boolean;
   inviteeBonusPoints: number;

@@ -22,6 +22,7 @@ import { useSiteConfigRefresh } from '@/components/providers/site-config-provide
 import { findBlockedWords } from '@/lib/prompt-blocklist-core';
 import { CampaignSettings } from './campaign-settings';
 import { PopupSettings } from './popup-settings';
+import { InviteSettings } from './invite-settings';
 
 function bucketId() {
   return `bucket-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -522,8 +523,10 @@ export default function SiteConfigPage() {
             </div>
           </div>
         </div>
+        <InviteSettings policy={config.inviteSettings.policy} email={config.emailVerification.enabled}
+          change={policy => patch(prev => ({ ...prev, inviteSettings: { ...prev.inviteSettings, policy } }))} />
       </Card>
-      <Card icon={Mail} title="邮箱验证">
+      <Card icon={Mail} title={'\u90ae\u7bb1\u9a8c\u8bc1'}>
         <div className="flex items-center justify-between rounded-xl border border-border/70 bg-card/50 p-4">
           <div>
             <p className="text-sm text-foreground">注册邮箱验证码</p>

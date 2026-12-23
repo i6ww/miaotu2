@@ -24,7 +24,7 @@ export const getPublicSiteConfig = cache(async (): Promise<ExtendedSiteConfig> =
     gachaEnabled: config.featureFlags?.gachaEnabled ?? true,
     characterCardEnabled: config.featureFlags?.characterCardEnabled ?? true,
     inviteEnabled: config.inviteSettings?.enabled ?? true,
-    inviteRewardEnabled: config.inviteSettings?.rewardEnabled ?? true,
+    inviteRewardEnabled: config.inviteSettings.rewardEnabled && (!config.inviteSettings.policy.requireVerified || config.emailVerification.enabled),
     inviteeBonusPoints: config.inviteSettings?.inviteeBonusPoints ?? 100,
     inviterBonusPoints: config.inviteSettings?.inviterBonusPoints ?? 50,
     emailVerificationEnabled: config.emailVerification?.enabled ?? false,

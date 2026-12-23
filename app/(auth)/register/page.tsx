@@ -8,6 +8,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Loader2, ArrowRight, Gift, Mail } from 'lucide-react';
 import { Captcha } from '@/components/ui/captcha';
+import { rememberInvite } from '@/lib/invite-browser';
 import styles from '../auth.module.css';
 import { useSiteConfig } from '@/components/providers/site-config-provider';
 
@@ -21,6 +22,20 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [emailCode, setEmailCode] = useState('');
+  const [invite, setInvite] = useState<string>();
+  const [invalidInvite, setInvalidInvite] = useState(false);
+  const ref = useSearchParams().get('ref');
+
+  useEffect(() => {
+    if (!siteConfig.inviteEnabled || status !== 'unauthenticated') return;
+    let live = true;
+    rememberInvite(ref).then(value => {
+      if (!live) return;
+      setInvite(current => current ?? value.code);
+      setInvalidInvite(value.invalid);
+    });
+    return () => { live = false; };
+  }, [ref, status, siteConfig.inviteEnabled]);
   const [sendingEmailCode, setSendingEmailCode] = useState(false);
   const [emailCodeCooldown, setEmailCodeCooldown] = useState(0);
   const [captchaId, setCaptchaId] = useState('');
@@ -147,7 +162,7 @@ export default function RegisterPage() {
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password, emailCode }),
+        body: JSON.stringify({ name, email, password, emailCode, inviteCode: siteConfig.inviteEnabled ? invite : '' }),
       });
 
       const data = await res.json();
@@ -156,6 +171,7 @@ export default function RegisterPage() {
         throw new Error(data.error || '注册失败');
       }
 
+      try { localStorage.removeItem('miaotu.invite'); } catch {}
       router.replace(authLink('/login', next, true));
     } catch (err) {
       setError(err instanceof Error ? err.message : '注册失败，请重试');
@@ -260,6 +276,18 @@ export default function RegisterPage() {
               />
             </div>
 
+            {siteConfig.inviteEnabled && (
+              <div className="space-y-1.5">
+                <label htmlFor="referral" className="text-sm text-foreground/80">{'\u9080\u8bf7\u7801\uff08\u9009\u586b\uff09'}</label>
+                <input id="referral" value={invite ?? ''} maxLength={8} autoComplete="off"
+                  placeholder={'\u8f93\u5165\u597d\u53cb\u7684 8 \u4f4d\u9080\u8bf7\u7801'}
+                  onChange={e => { setInvite(e.target.value.trim().toUpperCase()); setInvalidInvite(false); }}
+                  className="w-full rounded-lg border border-border/70 bg-input/70 px-4 py-3 text-sm font-medium tracking-wider text-foreground" />
+                {invalidInvite && <p role="alert" className="text-sm text-amber-600">{'\u9080\u8bf7\u94fe\u63a5\u65e0\u6548\uff0c\u53ef\u624b\u52a8\u586b\u7801\u6216\u76f4\u63a5\u6ce8\u518c'}</p>}
+                {invite && siteConfig.inviteRewardEnabled && siteConfig.inviteeBonusPoints > 0 &&
+                  <p className="text-sm text-foreground/80">{'\u6709\u6548\u9080\u8bf7\u7801\u6ce8\u518c\u53ef\u989d\u5916\u83b7\u5f97 '}{siteConfig.inviteeBonusPoints}{' \u79ef\u5206'}</p>}
+              </div>
+            )}
             <Captcha onCaptchaChange={handleCaptchaChange} />
 
             {error && (
@@ -270,7 +298,7 @@ export default function RegisterPage() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || (siteConfig.inviteEnabled && invite === undefined)}
               className={styles.primary}
             >
               {loading ? (

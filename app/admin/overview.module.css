@@ -267,3 +267,28 @@
   .metric h2 span { width: 23px; }
   .panelHead h2 { font-size: 16px; }
 }
+
+:global(:root:not(.dark)) .overview { --edge: #d5e1ed; --muted: #536e86; --accent: #006c9e; color: #183047; color-scheme: light; }
+:global(:root:not(.dark)) .heading h1, :global(:root:not(.dark)) .panelHead h2 { color: #183047; }
+:global(:root:not(.dark)) .heading p, :global(:root:not(.dark)) .metric h2, :global(:root:not(.dark)) .legend { color: #536e86; }
+:global(:root:not(.dark)) .filters div, :global(:root:not(.dark)) .filters input, :global(:root:not(.dark)) .select { background: #fff; border-color: #d5e1ed; color: #324e68; }
+:global(:root:not(.dark)) .metric, :global(:root:not(.dark)) .panel { background: linear-gradient(145deg,#fff,#f5f9fc); box-shadow: 0 8px 24px #254e720d; }
+:global(:root:not(.dark)) .metric strong { color: #183047; }
+:global(:root:not(.dark)) .select option { background: #fff; color: #183047; }
+:global(:root:not(.dark)) .plot { color: #62778b; }
+:global(:root:not(.dark)) .tip { color: #183047; background: #fff; border-color: #cbd9e5; box-shadow: 0 5px 18px #254e7226; }
+:global(:root:not(.dark)) .comparison b { color: #08765e; }
+:global(:root:not(.dark)) .comparison b[data-bad=true],
+:global(:root:not(.dark)) .comparison b[data-down=true] { color: #b33141; }
+:global(:root:not(.dark)) .liveCaption b { color: #96500c; }
+:global(:root:not(.dark)) .details div,
+:global(:root:not(.dark)) .empty,
+:global(:root:not(.dark)) .enabled { color: #536e86; }
+:global(:root:not(.dark)) .details b { color: #183047; }
+:global(:root:not(.dark)) .tableWrap table { color: #324e68; }
+:global(:root:not(.dark)) .tableWrap th { background: #edf3f8; color: #405a72; }
+:global(:root:not(.dark)) .tableWrap tr:hover td { background: #f1f7fb; }
+:global(:root:not(.dark)) .badge { color: #96500c; background: #fff2db; }
+:global(:root:not(.dark)) .badge[data-state=succeeded] { color: #08765e; background: #def8ef; }
+:global(:root:not(.dark)) .badge[data-state=failed] { color: #b33141; background: #ffebee; }
+:global(:root:not(.dark)) .warning { color: #96500c; }

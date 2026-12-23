@@ -16,7 +16,9 @@ import {
 } from 'lucide-react';
 import type { Generation } from '@/types';
 import { StudioGallery } from './studio-gallery';
+import { StudioPreview } from './studio-preview';
 import { VideoWall, type VideoControls } from './video-wall';
+import { downloadAsset } from '@/lib/download';
 import { formatDate } from '@/lib/utils';
 import { toast } from '@/components/ui/toaster';
 import { getGenerationErrorCopy } from '@/lib/polling-utils';
@@ -74,6 +76,30 @@ function openAssetInNewTab(url: string) {
   document.body.appendChild(link);
   link.click();
   link.remove();
+}
+
+async function copyPrompt(prompt: string) {
+  try {
+    await navigator.clipboard.writeText(prompt);
+    toast({ title: '\u5df2\u590d\u5236\u63d0\u793a\u8bcd' });
+    return true;
+  } catch {
+    toast({ title: '\u590d\u5236\u5931\u8d25\uff0c\u8bf7\u624b\u52a8\u590d\u5236', variant: 'destructive' });
+    return false;
+  }
+}
+
+async function downloadGeneration(generation: Generation) {
+  const extension = generation.type.includes('video') ? 'mp4' : 'png';
+  try {
+    await downloadAsset(generation.resultUrl, 'miaotu-' + generation.id + '.' + extension);
+  } catch {
+    toast({
+      title: generation.type.includes('video') ? '\u4e0b\u8f7d\u89c6\u9891\u5931\u8d25' : '\u4e0b\u8f7d\u56fe\u7247\u5931\u8d25',
+      description: '\u8bf7\u6253\u5f00\u539f\u6587\u4ef6\u53e6\u5b58',
+      variant: 'destructive',
+    });
+  }
 }
 
 const isVideoGeneration = (gen: Generation) => gen.type.includes('video');
@@ -523,7 +549,19 @@ export function ResultGallery({
       )}
 
       {/* Lightbox */}
-      {selected && !onRemix && (
+      {selected && videoControls && (
+        <StudioPreview
+          items={generations}
+          selected={selected}
+          onSelect={setSelected}
+          onCopy={copyPrompt}
+          onDownload={downloadGeneration}
+          onRemoveGeneration={onRemoveGeneration}
+          busyGenerationId={busyGenerationId}
+        />
+      )}
+
+      {selected && !onRemix && !videoControls && (
         <div
           className={videoControls ? 'dark fixed inset-0 z-50 bg-black/80 p-3 text-white backdrop-blur-xl md:p-6' : 'fixed inset-0 z-50 bg-background/95 p-3 backdrop-blur-xl md:p-6'}
           onClick={() => setSelected(null)}

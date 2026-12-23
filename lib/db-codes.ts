@@ -128,59 +128,6 @@ function generateInviteCode(): string {
   return code;
 }
 
-// Get user's own invite code (for sharing)
-export async function getUserInviteCode(userId: string): Promise<string | null> {
-  await initializeCodesTables();
-  const db = getAdapter();
-
-  // Find an unused invite code created by this user
-  const [rows] = await db.execute(
-    'SELECT code FROM invite_codes WHERE creator_id = ? AND used_by IS NULL ORDER BY created_at DESC LIMIT 1',
-    [userId]
-  );
-  const arr = rows as any[];
-  return arr.length > 0 ? arr[0].code : null;
-}
-
-// Create a personal invite code for user (with default bonuses from site settings)
-export async function createUserInviteCode(userId: string): Promise<string> {
-  await initializeCodesTables();
-  const db = getAdapter();
-
-  const config = await getSystemConfig();
-  if (!config.inviteSettings.enabled) {
-    throw new Error('邀请码功能未启用');
-  }
-  const bonusPoints = config.inviteSettings.rewardEnabled
-    ? config.inviteSettings.inviteeBonusPoints
-    : 0;
-  const creatorBonus = config.inviteSettings.rewardEnabled
-    ? config.inviteSettings.inviterBonusPoints
-    : 0;
-
-  // Retry up to 5 times in case of code collision
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const code = generateInviteCode();
-    const id = generateId();
-    const now = Date.now();
-
-    try {
-      await db.execute(
-        `INSERT INTO invite_codes (id, code, creator_id, bonus_points, creator_bonus, created_at)
-         VALUES (?, ?, ?, ?, ?, ?)`,
-        [id, code, userId, bonusPoints, creatorBonus, now]
-      );
-      return code;
-    } catch (err: any) {
-      if (err?.code === 'ER_DUP_ENTRY' || err?.code === 'SQLITE_CONSTRAINT') {
-        continue;
-      }
-      throw err;
-    }
-  }
-
-  throw new Error('Failed to generate unique invite code');
-}
 
 export async function createInviteCode(
   creatorId: string,
@@ -288,60 +235,6 @@ export async function getInviteCodeByCode(code: string): Promise<InviteCode | nu
   };
 }
 
-export async function applyInviteCode(code: string, userId: string): Promise<{ success: boolean; error?: string; bonusPoints?: number }> {
-  await initializeCodesTables();
-  const db = getAdapter();
-  const config = await getSystemConfig();
-  const inviteSettings = config.inviteSettings;
-
-  if (!inviteSettings.enabled) {
-    return { success: false, error: '邀请码功能已关闭' };
-  }
-
-  const invite = await getInviteCodeByCode(code);
-  if (!invite) return { success: false, error: '邀请码不存在' };
-  if (invite.usedBy) return { success: false, error: '邀请码已被使用' };
-  if (invite.expiresAt && invite.expiresAt < Date.now()) return { success: false, error: '邀请码已过期' };
-  if (invite.creatorId === userId) return { success: false, error: '不能使用自己的邀请码' };
-
-  const now = Date.now();
-  
-  // Use atomic update with WHERE condition to prevent race condition
-  const [result] = await db.execute(
-    'UPDATE invite_codes SET used_by = ?, used_at = ? WHERE id = ? AND used_by IS NULL',
-    [userId, now, invite.id]
-  );
-  
-  const affected = (result as any).affectedRows ?? (result as any).changes ?? 0;
-  if (affected === 0) {
-    return { success: false, error: '邀请码已被使用' };
-  }
-
-  const inviteeBonus = inviteSettings.rewardEnabled
-    ? Math.max(0, inviteSettings.inviteeBonusPoints)
-    : 0;
-  const inviterBonus = inviteSettings.rewardEnabled
-    ? Math.max(0, inviteSettings.inviterBonusPoints)
-    : 0;
-
-  // Update user balance (bonus points)
-  if (inviteeBonus > 0) {
-    await db.execute(
-      'UPDATE users SET balance = balance + ?, updated_at = ? WHERE id = ?',
-      [inviteeBonus, now, userId]
-    );
-  }
-
-  // Update creator balance (creator bonus)
-  if (inviterBonus > 0) {
-    await db.execute(
-      'UPDATE users SET balance = balance + ?, updated_at = ? WHERE id = ?',
-      [inviterBonus, now, invite.creatorId]
-    );
-  }
-
-  return { success: true, bonusPoints: inviteeBonus };
-}
 
 export async function syncUnusedInviteCodeBonuses(
   bonusPoints: number,

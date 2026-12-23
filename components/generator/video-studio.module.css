@@ -221,3 +221,25 @@
   .studio > div { flex: none; min-height: 180px; max-height: 70dvh; }
   .dock { max-height: 75dvh; }
 }
+
+:global(:root:not(.dark)) .studio .dock { border-color: #c5dce9; box-shadow: 0 12px 40px #254e721a, inset 0 1px #fff; }
+:global(:root:not(.dark)) .quota { color: #536e86; }
+:global(:root:not(.dark)) .vivid [role="listbox"] { color: #183047; }
+:global(:root:not(.dark)) .vivid [role="option"] span { color: #62778b; }
+:global(:root:not(.dark)) .vivid [role="option"]:hover { color: #183047; }
+:global(:root:not(.dark)) .vivid [role="option"][aria-selected="true"] { color: #006c9e; }
+:global(:root:not(.dark)) .vivid [role="option"][aria-selected="true"] span { color: #324e68; }
+:global(:root:not(.dark)) .vivid textarea { color: #183047; }
+:global(:root:not(.dark)) .vivid textarea::placeholder { color: #71869a; }
+:global(:root:not(.dark)) .assets strong span { color: #62778b; }
+:global(:root:not(.dark)) .ideas { color: #006c9e; }
+:global(:root:not(.dark)) .asset,
+:global(:root:not(.dark)) .upload { color: #324e68; border-color: #aac1d4; }
+:global(:root:not(.dark)) .extras { background: #f4f8fb; }
+:global(:root:not(.dark)) .extras button { color: #324e68; }
+:global(:root:not(.dark)) .controls > div:not(.options),
+:global(:root:not(.dark)) .settings,
+:global(:root:not(.dark)) .options > div { color: #324e68; }
+:global(:root:not(.dark)) .controls > div > svg { color: #62778b; }
+:global(:root:not(.dark)) .options > div > div { color: #62778b; }
+:global(:root:not(.dark)) .dock [role="alert"] { color: #b33141; }

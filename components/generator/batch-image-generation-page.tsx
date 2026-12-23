@@ -18,6 +18,7 @@ import {
 import type { Generation, GenerationBatchSummary, SafeImageModel } from '@/types';
 import { toast } from '@/components/ui/toaster';
 import { CustomSelect } from '@/components/ui/select-custom';
+import themeStyles from './batch-image-generation.module.css';
 import { GenerationErrorAlert } from '@/components/generator/generation-error-alert';
 import { useRecharge } from '@/app/(dashboard)/recharge/recharge-context';
 import { cn, formatBalance } from '@/lib/utils';
@@ -755,7 +756,7 @@ export function BatchImageGenerationPage() {
   }));
 
   return (
-    <div className="w-full space-y-4">
+    <div className={`${themeStyles.page} w-full space-y-4`}>
       <section className="surface overflow-hidden border border-[#263340] bg-[#0c121a]/95">
         <div className="flex flex-col gap-4 border-b border-[#263340] p-4 xl:flex-row xl:items-center xl:justify-between xl:p-5">
           <div className="min-w-0">

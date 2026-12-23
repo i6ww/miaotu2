@@ -1,0 +1,111 @@
+.page {
+  color: #183047;
+}
+
+:global(:root:not(.dark)) .page :global([class*="bg-[#0c121a]"]),
+:global(:root:not(.dark)) .page :global([class*="bg-[#101923]"]),
+:global(:root:not(.dark)) .page :global([class*="bg-[#101720]"]),
+:global(:root:not(.dark)) .page :global([class*="bg-[#0f1720]"]),
+:global(:root:not(.dark)) .page :global([class*="bg-[#111c27]"]),
+:global(:root:not(.dark)) .page :global([class*="bg-[#14202b]"]),
+:global(:root:not(.dark)) .page :global([class*="bg-[#131d28]"]),
+:global(:root:not(.dark)) .page :global([class*="bg-[#0e151e]"]),
+:global(:root:not(.dark)) .page :global([class*="bg-[#141e29]"]),
+:global(:root:not(.dark)) .page :global([class*="bg-[#17232e]"]),
+:global(:root:not(.dark)) .page :global([class*="bg-[#17212b]"]),
+:global(:root:not(.dark)) .page :global([class*="bg-[#172735]"]),
+:global(:root:not(.dark)) .page :global([class*="bg-[#1a2734]"]) {
+  background-color: #fff !important;
+  background-image: none !important;
+}
+
+:global(:root:not(.dark)) .page :global([class*="border-[#263340]"]),
+:global(:root:not(.dark)) .page :global([class*="border-[#1c2b38]"]),
+:global(:root:not(.dark)) .page :global([class*="border-[#31475a]"]),
+:global(:root:not(.dark)) .page :global([class*="border-[#2b3d4d]"]),
+:global(:root:not(.dark)) .page :global([class*="border-[#2b3b4a]"]),
+:global(:root:not(.dark)) .page :global([class*="border-[#1e2a36]"]),
+:global(:root:not(.dark)) .page :global([class*="border-[#34485a]"]),
+:global(:root:not(.dark)) .page :global([class*="border-[#263746]"]),
+:global(:root:not(.dark)) .page :global([class*="border-[#42576a]"]) {
+  border-color: #d5e1ed !important;
+}
+
+:global(:root:not(.dark)) .page :global([class*="bg-[#121c26]"]) {
+  background-color: #eef6fb !important;
+}
+
+:global(:root:not(.dark)) .page :global([class*="text-[#eaf4fd]"]),
+:global(:root:not(.dark)) .page :global([class*="text-[#e7f1fb]"]),
+:global(:root:not(.dark)) .page :global([class*="text-[#e7eff7]"]),
+:global(:root:not(.dark)) .page :global([class*="text-[#e5edf5]"]),
+:global(:root:not(.dark)) .page :global([class*="text-[#d4dfeb]"]),
+:global(:root:not(.dark)) .page :global([class*="text-[#c0cdda]"]),
+:global(:root:not(.dark)) .page :global([class*="text-[#a8b6c5]"]),
+:global(:root:not(.dark)) .page :global([class*="text-[#a8bfd1]"]),
+:global(:root:not(.dark)) .page :global([class*="text-[#9aabbd]"]),
+:global(:root:not(.dark)) .page :global([class*="text-[#9aaabd]"]),
+:global(:root:not(.dark)) .page :global([class*="text-[#91a1b2]"]),
+:global(:root:not(.dark)) .page :global([class*="text-[#8194a8]"]),
+:global(:root:not(.dark)) .page :global([class*="text-[#7f91a3]"]),
+:global(:root:not(.dark)) .page :global([class*="text-[#8193a5]"]),
+:global(:root:not(.dark)) .page :global([class*="text-[#8296a9]"]) {
+  color: #405a72 !important;
+}
+
+:global(:root:not(.dark)) .page :global(textarea),
+:global(:root:not(.dark)) .page :global(input) {
+  color: #183047 !important;
+  background-color: #f6f9fc !important;
+  border-color: #cbd9e5 !important;
+  color-scheme: light;
+}
+
+:global(:root:not(.dark)) .page :global(textarea::placeholder),
+:global(:root:not(.dark)) .page :global(input::placeholder) {
+  color: #71869a !important;
+}
+
+:global(:root:not(.dark)) .page :global([class*="text-[#8bdfff]"]),
+:global(:root:not(.dark)) .page :global([class*="text-[#a8e8ff]"]) {
+  color: #006c9e !important;
+}
+:global(:root:not(.dark)) .page :global([class*="text-[#55b6ff]"]),
+:global(:root:not(.dark)) .page :global([class*="text-[#55c9f2]"]),
+:global(:root:not(.dark)) .page :global([class*="text-[#75d7fa]"]),
+:global(:root:not(.dark)) .page :global([class*="text-[#76d8fa]"]) {
+  color: #006c9e !important;
+}
+:global(:root:not(.dark)) .page :global([class*="text-[#6e8498]"]),
+:global(:root:not(.dark)) .page :global([class*="text-[#8293a4]"]),
+:global(:root:not(.dark)) .page :global([class*="text-[#91a4b7]"]),
+:global(:root:not(.dark)) .page :global([class*="text-[#c2cfdb]"]) {
+  color: #405a72 !important;
+}
+:global(:root:not(.dark)) .page :global([class*="text-[#f4bd62]"]) {
+  color: #96500c !important;
+}
+
+:global(:root:not(.dark)) .page :global([class~="bg-[#0ea0d3]"]) {
+  color: #fff !important;
+}
+
+:global(:root:not(.dark)) .page :global(button:disabled) {
+  opacity: 1 !important;
+  color: #62778b !important;
+}
+
+:global(:root:not(.dark)) .page :global(button:disabled[class*="bg-[#0ea0d3]"]) {
+  background-color: #edf3f8 !important;
+  border-color: #b9ccda !important;
+}
+
+:global(:root:not(.dark)) .page :global(button:disabled[class*="bg-[#087da5]"]) {
+  background-color: #edf3f8 !important;
+  border-color: #b9ccda !important;
+}
+
+:global(:root:not(.dark)) .page :global(button:disabled[class*="bg-[#17212b]"]) {
+  background-color: #edf3f8 !important;
+  border-color: #d5e1ed !important;
+}

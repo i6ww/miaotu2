@@ -114,3 +114,24 @@
   .trigger svg { display: none; }
   .trigger .avatar { width: 32px; }
 }
+
+:global(:root:not(.dark)) .menu,
+:global(:root:not(.dark)) .dialog {
+  color: #183047;
+  background: #fff;
+  border-color: #d5e1ed;
+  box-shadow: 0 20px 64px #254e7228;
+}
+:global(:root:not(.dark)) .card { background: linear-gradient(120deg, #edf7fc, #e5f1f8); border-color: #c5dce9; }
+:global(:root:not(.dark)) .item svg,
+:global(:root:not(.dark)) .item > :last-child:not(:first-child),
+:global(:root:not(.dark)) .close { color: #62778b; }
+:global(:root:not(.dark)) .item[data-highlighted],
+:global(:root:not(.dark)) .item[aria-current] { background: #e5f3fb; }
+:global(:root:not(.dark)) .line { background: #dce5ee; }
+:global(:root:not(.dark)) .description,
+:global(:root:not(.dark)) .dialog label { color: #405a72; }
+:global(:root:not(.dark)) .details { background: #f4f8fb; border-color: #dce5ee; }
+:global(:root:not(.dark)) .details dt { color: #62778b; }
+:global(:root:not(.dark)) .dialog input { color: #183047; background: #f6f9fc; border-color: #cbd9e5; }
+:global(:root:not(.dark)) .actions button { background: #edf3f8; }

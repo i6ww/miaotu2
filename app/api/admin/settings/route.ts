@@ -7,6 +7,7 @@ import { authOptions } from '@/lib/auth';
 import { getSystemConfig, readAlipay, updateSystemConfig } from '@/lib/db';
 import { isChatPageEnabled, setChatPageEnabled } from '@/lib/chat-page-setting';
 import { syncUnusedInviteCodeBonuses } from '@/lib/db-codes';
+import { invitePolicy } from '@/lib/invite-policy';
 import type { EmailVerificationConfig, GenerationQueueConfig, ImageBucketConfig, ImageStorageConfig, PaymentConfig, PaymentMethodConfig } from '@/types';
 
 function normalizeBucketProvider(value: unknown): ImageBucketConfig['provider'] {
@@ -381,6 +382,7 @@ export async function POST(request: NextRequest) {
     if (updates.inviteSettings && typeof updates.inviteSettings === 'object') {
       const inviteSettings = updates.inviteSettings as Record<string, unknown>;
       nextUpdates.inviteSettings = {
+        policy: invitePolicy(inviteSettings.policy, current.inviteSettings.policy),
         enabled:
           typeof inviteSettings.enabled === 'boolean'
             ? inviteSettings.enabled

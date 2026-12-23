@@ -186,3 +186,10 @@
   .generate > svg { display: none; }
   .generate span { padding-left: 6px; }
 }
+
+:global(:root:not(.dark)) .dock { border-color: #c5dce9; box-shadow: 0 12px 40px #254e721a, inset 0 1px #fff; }
+:global(:root:not(.dark)) .prompt textarea { color: #183047; }
+:global(:root:not(.dark)) .prompt textarea::placeholder, :global(:root:not(.dark)) .prompt > span, :global(:root:not(.dark)) .advanced > span { color: #62778b; }
+:global(:root:not(.dark)) .option > button, :global(:root:not(.dark)) .pill { color: #324e68; }
+:global(:root:not(.dark)) .referencePanel { color: #183047; }
+:global(:root:not(.dark)) .warning { color: #80500e; background: #fff4df; border-color: #ebd4a9; }

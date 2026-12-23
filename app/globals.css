@@ -4,6 +4,7 @@
 
 @layer base {
   :root {
+    color-scheme: light;
     --background: 210 30% 98%;
     --foreground: 222 38% 12%;
     --card: 0 0% 100%;
@@ -29,6 +30,7 @@
   }
 
   .dark {
+    color-scheme: dark;
     --background: 220 14% 6%;
     --foreground: 0 0% 96%;
     --card: 220 14% 9%;
@@ -73,6 +75,9 @@
   body:has([data-campaign-banner]) {
     --campaign-height: 44px;
   }
+  :root:not(.dark) :is(input, select, textarea) {
+    color-scheme: light;
+  }
   body.dashboard-reduced-effects {
     background-image: none;
     background-attachment: scroll;
@@ -83,6 +88,181 @@
   samp {
     font-family: var(--font-mono);
   }
+}
+
+/* Portals inherit the same theme. Night colors remain local fallbacks. */
+:root:not(.dark) {
+  --day-canvas: #f2f6fb;
+  --day-panel: #fff;
+  --day-field: #f6f9fc;
+  --day-hover: #e9f2fa;
+  --day-selected: #dbf1ff;
+  --day-line: #d5e1ed;
+  --day-control: #bdcfde;
+  --day-ink: #142b43;
+  --day-body: #324e68;
+  --day-muted: #536e86;
+  --day-blue: #006c9e;
+  --day-focus: #0e94c5;
+  --day-success: #08765e;
+  --day-success-bg: #def8ef;
+  --day-warning: #96500c;
+  --day-warning-bg: #fff2db;
+  --day-error: #b33141;
+  --day-error-bg: #ffebee;
+  --day-shadow: #254e7221;
+  --day-shade: #17345061;
+  --day-scroll: #aac1d4;
+  --day-logo: brightness(.17) sepia(.65) saturate(3.4) hue-rotate(166deg);
+}
+
+:root:not(.dark) [role="listbox"] {
+  color: var(--day-ink);
+  border-color: var(--day-line);
+  background-color: var(--day-panel);
+  box-shadow: 0 14px 40px var(--day-shadow);
+}
+:root:not(.dark) [role="option"][data-highlighted] {
+  color: var(--day-ink);
+  background-color: var(--day-hover);
+}
+:root:not(.dark) [role="option"][data-state="checked"] {
+  color: var(--day-blue);
+  background-color: var(--day-selected);
+}
+:root:not(.dark) [role="option"] [class*="text-[#aab8c8]"] { color: var(--day-muted); }
+
+/* Keep utility text readable on light surfaces. These rules intentionally exclude
+ * the landing page because it is a permanently dark, image-led experience. */
+:root:not(.dark) body:not(:has(.home)) [class~="text-foreground/30"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-foreground/35"] {
+  color: #71869a !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class~="text-foreground/40"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-foreground/45"] {
+  color: #62778b !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class~="text-foreground/50"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-muted-foreground/60"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-muted-foreground/70"] {
+  color: #536e86 !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class~="text-foreground/55"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-foreground/60"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-muted-foreground/80"] {
+  color: #405a72 !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class~="text-foreground/65"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-foreground/70"] {
+  color: #324e68 !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class~="text-foreground/75"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-foreground/80"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-foreground/85"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-foreground/90"] {
+  color: #183047 !important;
+}
+
+:root:not(.dark) body:not(:has(.home)) [class~="text-sky-200"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-sky-300"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-sky-400"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-cyan-300"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-cyan-400"] {
+  color: #006c9e !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class~="text-blue-300"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-blue-400"] {
+  color: #1d4ed8 !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class~="text-emerald-200"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-emerald-300"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-green-300"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-green-400"] {
+  color: #08765e !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class~="text-rose-200"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-rose-300"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-red-300"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-red-400"] {
+  color: #b33141 !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class~="text-amber-300"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-amber-400"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-yellow-300"],
+:root:not(.dark) body:not(:has(.home)) [class~="text-yellow-400"] {
+  color: #96500c !important;
+}
+
+:root:not(.dark) body:not(:has(.home)) [class~="placeholder:text-muted-foreground/60"]::placeholder,
+:root:not(.dark) body:not(:has(.home)) [class~="placeholder:text-muted-foreground/70"]::placeholder,
+:root:not(.dark) body:not(:has(.home)) [class~="placeholder:text-foreground/30"]::placeholder {
+  color: #71869a !important;
+  opacity: 1;
+}
+
+/* A few dialogs still use explicit night-palette utility classes. Re-map only
+ * those classes when they are rendered in the light application shell. */
+:root:not(.dark) body:not(:has(.home)) [class*="bg-[#0c1018]"] {
+  background-color: #fff !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class*="border-[#7d3842]"] {
+  border-color: #e5b5bd !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class*="text-[#eef4fb]"],
+:root:not(.dark) body:not(:has(.home)) [class*="text-[#e8f2fb]"],
+:root:not(.dark) body:not(:has(.home)) [class*="text-[#d7e2f0]"] {
+  color: #183047 !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class*="text-[#8290a3]"],
+:root:not(.dark) body:not(:has(.home)) [class*="text-[#9cacc0]"] {
+  color: #536e86 !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class*="text-[#ffc1c8]"] {
+  color: #b33141 !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class*="bg-[#171c27]"] {
+  background-color: #fff !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class*="border-[#81404b]"] {
+  border-color: #e5b5bd !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class*="text-[#e7edf5]"],
+:root:not(.dark) body:not(:has(.home)) [class*="text-[#e6edf6]"],
+:root:not(.dark) body:not(:has(.home)) [class*="text-[#d7e2f0]"] {
+  color: #183047 !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class*="text-[#b9c8d8]"],
+:root:not(.dark) body:not(:has(.home)) [class*="text-[#8edcff]"] {
+  color: #536e86 !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class*="text-[#ff8795]"],
+:root:not(.dark) body:not(:has(.home)) [class*="text-[#fff0f2]"] {
+  color: #b33141 !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class*="bg-[#321b22]"] {
+  background-color: #fff1f2 !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class*="border-[#6d3540]"] {
+  border-color: #edb5be !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class*="bg-[#101722]"] {
+  background-color: #f4f8fb !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class*="border-[#263244]"] {
+  border-color: #cbd9e5 !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class*="text-[#ff7888]"],
+:root:not(.dark) body:not(:has(.home)) [class*="text-[#ffc1c8]"] {
+  color: #b33141 !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class*="bg-[#142131]"] {
+  background-color: #eaf3f9 !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class*="border-[#2c4157]"] {
+  border-color: #cbd9e5 !important;
+}
+:root:not(.dark) body:not(:has(.home)) [class*="bg-[#19334a]"] {
+  background-color: #d9eff9 !important;
 }
 
 /* Scrollbar */

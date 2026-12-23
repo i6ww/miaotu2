@@ -61,3 +61,24 @@
   background: #507693;
   border-radius: 3px;
 }
+
+:global(:root:not(.dark)) .modelMenu[role="listbox"] {
+  color: #183047;
+  background: #fff;
+  border-color: #d5e1ed;
+  box-shadow: 0 14px 40px #254e7221;
+}
+:global(:root:not(.dark)) .modelMenu [role="option"] {
+  color: #324e68;
+}
+:global(:root:not(.dark)) .modelMenu [role="option"][data-highlighted] {
+  color: #183047;
+  background: #e8f1f8;
+}
+:global(:root:not(.dark)) .modelMenu [role="option"][data-state="checked"] {
+  color: #006c9e;
+  background: #d9eff9;
+}
+:global(:root:not(.dark)) .modelMenu [role="option"] > span:last-child {
+  color: #536e86;
+}

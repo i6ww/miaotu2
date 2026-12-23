@@ -162,6 +162,39 @@
   .promptPanel { flex: none; overflow: visible; }
   .metadata { flex: none; max-height: none; overflow: visible; }
 }
+:global(:root:not(.dark)) .viewer {
+  --line: #d5e1ed;
+  --muted: #62778b;
+  color: #183047;
+  background: #fff;
+  box-shadow: 0 28px 100px #17345045;
+  color-scheme: light;
+}
+:global(:root:not(.dark)) .backdrop { background: #17345061; }
+:global(:root:not(.dark)) .canvas { background: radial-gradient(ellipse, #eaf1f7, #dce5ee 78%); }
+:global(:root:not(.dark)) .viewer :is(button:enabled, a):hover { background: #e8f1f8; color: #006c9e; }
+:global(:root:not(.dark)) .zoom { background: #ffffffeb; border-color: #cbd9e5; box-shadow: 0 4px 20px #254e7228; }
+:global(:root:not(.dark)) .prompt { color: #324e68; }
+:global(:root:not(.dark)) .heading button,
+:global(:root:not(.dark)) .more a { color: #006c9e; }
+:global(:root:not(.dark)) .row > :is(button, a) { background: #f3f7fa; border-color: #d5e1ed; }
+:global(:root:not(.dark)) .row:first-child > :is(button, a) { background: transparent; }
+:global(:root:not(.dark)) .row .primary {
+  color: #006c9e;
+  background: #e1f2fa;
+  border-color: #b9d6e5;
+}
+:global(:root:not(.dark)) .row .primary:enabled:hover {
+  color: #005a83;
+  background: #ccebf7;
+  border-color: #8fc7df;
+}
+:global(:root:not(.dark)) .row .primary:disabled {
+  color: #62778b;
+  background: #edf3f8;
+  border-color: #d5e1ed;
+  opacity: 1;
+}
 .more { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
 .more summary { cursor: pointer; color: var(--muted); }
 .more > div { margin-top: 8px; }

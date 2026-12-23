@@ -8,6 +8,49 @@
   font-variant-numeric: tabular-nums;
 }
 .page { container-type: inline-size; }
+:global(:root:not(.dark)) .page, :global(:root:not(.dark)) .panel, :global(:root:not(.dark)) .menu { --line: #d5e1ed; --muted: #536e86; --cyan: #006c9e; color: #183047; color-scheme: light; }
+:global(:root:not(.dark)) .search, :global(:root:not(.dark)) .choice, :global(:root:not(.dark)) .reset, :global(:root:not(.dark)) .dates input, :global(:root:not(.dark)) .pager button { background: #fff; border-color: #d5e1ed; color: #324e68; }
+:global(:root:not(.dark)) .search input { color: #183047; }
+:global(:root:not(.dark)) .choice option { color: #183047; background: #fff; }
+:global(:root:not(.dark)) .cards section, :global(:root:not(.dark)) .box { background: #fff; border-color: #d5e1ed; }
+:global(:root:not(.dark)) .cards span { color: #536e86; }
+:global(:root:not(.dark)) .cards strong { color: #183047; }
+:global(:root:not(.dark)) .scroll th { background: #edf3f8; color: #405a72; }
+:global(:root:not(.dark)) .scroll td { border-color: #dce5ee; }
+:global(:root:not(.dark)) .scroll tr:hover, :global(:root:not(.dark)) .scroll tr[data-checked=true] { background: #f1f7fb; }
+:global(:root:not(.dark)) .page button:hover,
+:global(:root:not(.dark)) .panel button:hover { color: #183047; }
+:global(:root:not(.dark)) .heading [role=switch], :global(:root:not(.dark)) .pager select, :global(:root:not(.dark)) .tabs button { color: var(--day-body); }
+:global(:root:not(.dark)) .heading i { background: var(--day-muted); }
+:global(:root:not(.dark)) .heading [aria-checked=true] i { background: var(--day-blue); }
+:global(:root:not(.dark)) .choice svg, :global(:root:not(.dark)) .search input::placeholder { color: var(--day-muted); }
+:global(:root:not(.dark)) .tabs button { background: var(--day-panel); }
+:global(:root:not(.dark)) .heading .refresh, :global(:root:not(.dark)) .tabs span { background: var(--day-selected); color: var(--day-blue); }
+:global(:root:not(.dark)) .heading .refresh:hover:not(:disabled),
+:global(:root:not(.dark)) .reset:hover, :global(:root:not(.dark)) .pager button:hover:not(:disabled),
+:global(:root:not(.dark)) .tabs button:hover { background: var(--day-hover); border-color: var(--day-blue); color: var(--day-blue); }
+:global(:root:not(.dark)) .tabs button[aria-pressed=true],
+:global(:root:not(.dark)) .pager button[aria-current],
+:global(:root:not(.dark)) .pager button[aria-current]:hover:not(:disabled) { background: var(--day-blue); border-color: var(--day-blue); color: white; }
+:global(:root:not(.dark)) .tabs [aria-pressed=true] span { background: rgb(0 0 0 / 16%); color: white; }
+:global(:root:not(.dark)) .pager button:disabled, :global(:root:not(.dark)) .heading .refresh:disabled { background: var(--day-field); color: var(--day-muted); opacity: 1; }
+:global(:root:not(.dark)) .error { color: var(--day-error); }
+:global(:root:not(.dark)) .scroll small,
+:global(:root:not(.dark)) .prompt,
+:global(:root:not(.dark)) .scroll time { color: #405a72; }
+:global(:root:not(.dark)) .actions,
+:global(:root:not(.dark)) .pager { color: #536e86; }
+:global(:root:not(.dark)) .badge { color: #324e68; background: #eaf0f5; }
+:global(:root:not(.dark)) .badge[data-status=completed] { color: #08765e; background: #def8ef; }
+:global(:root:not(.dark)) .badge[data-status=processing] { color: #075b86; background: #dff2ff; }
+:global(:root:not(.dark)) .badge[data-status=failed] { color: #b33141; background: #ffebee; }
+:global(:root:not(.dark)) .badge[data-status=review] { color: #96500c; background: #fff2db; }
+:global(:root:not(.dark)) .menu,
+:global(:root:not(.dark)) .panel { background: #fff; border-color: #d5e1ed; }
+:global(:root:not(.dark)) .menu [data-highlighted] { background: #eaf3f9; color: #183047; }
+:global(:root:not(.dark)) .preview { background: #eaf1f7; }
+:global(:root:not(.dark)) .panel section { background: #f4f8fb; }
+:global(:root:not(.dark)) .panel section b { color: #96500c; }
 .page button, .panel button, .links a { transition: color .15s, background-color .15s; }
 .page button:disabled { opacity: .45; cursor: default; }
 .page :focus-visible, .panel :focus-visible { outline: 2px solid #0ea0d3; outline-offset: 2px; }

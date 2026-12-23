@@ -29,8 +29,8 @@ function path(values: number[], max: number) {
   return d;
 }
 
-export function Curve({ values, max, color, mini = false }: {
-  values: number[]; max: number; color: string; mini?: boolean;
+export function Curve({ values, max, color, mini = false, dashed = false }: {
+  values: number[]; max: number; color: string; mini?: boolean; dashed?: boolean;
 }) {
   const id = useId().replace(/:/g, '');
   const d = path(values, Math.max(1, max));
@@ -42,8 +42,9 @@ export function Curve({ values, max, color, mini = false }: {
           <stop offset="1" stopColor={color} stopOpacity=".04" />
         </linearGradient>
       </defs>
-      <path d={d + ' L100 100 H0 Z'} fill={`url(#${id})`} />
-      <path d={d} fill="none" stroke={color} strokeWidth={mini ? 2 : 3} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      {!dashed && <path d={d + ' L100 100 H0 Z'} fill={`url(#${id})`} />}
+      <path d={d} fill="none" stroke={color} strokeWidth={mini || dashed ? 2 : 3} strokeDasharray={dashed ? '5 6' : undefined}
+        strokeLinecap="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

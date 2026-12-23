@@ -31,13 +31,12 @@ export default async function RootLayout({
       <head>
         <Script id="theme-init" strategy="beforeInteractive">
           {`
-            try {
-              var theme = localStorage.getItem('sanhub-theme') || 'system';
-              var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-              var resolved = theme === 'system' ? (prefersDark ? 'dark' : 'light') : theme;
-              document.documentElement.classList.toggle('dark', resolved === 'dark');
-              document.documentElement.dataset.theme = resolved;
-            } catch (error) {}
+            var theme;
+            try { theme = localStorage.getItem('sanhub-theme'); } catch (error) {}
+            var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            var dark = theme === 'dark' || (theme !== 'light' && prefersDark);
+            document.documentElement.classList.toggle('dark', dark);
+            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
           `}
         </Script>
       </head>

@@ -271,3 +271,30 @@
   .toolbar h1 { display: none; }
   .toolbar { padding-block: 6px; }
 }
+
+:global(:root:not(.dark)) .card,
+:global(:root:not(.dark)) .task { background: #fff; border-color: #d5e1ed; }
+:global(:root:not(.dark)) .card .unavailable {
+  color: #536e86;
+  background: linear-gradient(140deg, #f5f9fc, #eaf1f7);
+}
+:global(:root:not(.dark)) .card .unavailable > span:last-child { color: #006c9e; }
+:global(:root:not(.dark)) .card .unavailable:hover > span:last-child { color: #006c9e; }
+:global(:root:not(.dark)) .task span:not(.progress) { color: #536e86; }
+:global(:root:not(.dark)) .empty strong { color: #183047; }
+:global(:root:not(.dark)) .overlay button,
+:global(:root:not(.dark)) .remove { color: #183047; background: #ffffffeb; border-color: #cbd9e5; }
+:global(:root:not(.dark)) .overlay button:enabled:hover,
+:global(:root:not(.dark)) .overlay button:focus-visible,
+:global(:root:not(.dark)) .remove:hover { color: #006c9e; background: #eaf3f9; }
+:global(:root:not(.dark)) .footer { color: #536e86; }
+:global(:root:not(.dark)) .overlay { background: linear-gradient(180deg, transparent, #fff); border-color: #d5e1ed; }
+
+:global(:root:not(.dark)) .toolbar { color: #183047; }
+:global(:root:not(.dark)) .tabs button, :global(:root:not(.dark)) .tools label { color: #536e86; }
+:global(:root:not(.dark)) .tabs button:hover { color: #183047; }
+:global(:root:not(.dark)) .tabs button[aria-pressed="true"] { color: #006c9e; }
+:global(:root:not(.dark)) .search input { color: #183047; color-scheme: light; }
+:global(:root:not(.dark)) .filter > button { color: #324e68; }
+:global(:root:not(.dark)) .scale { border-color: #d5e1ed; }
+:global(:root:not(.dark)) .card, :global(:root:not(.dark)) .task { background: #eaf0f5; }

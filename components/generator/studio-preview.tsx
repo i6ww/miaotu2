@@ -32,10 +32,26 @@ async function copyValue(value: string) {
   }
 }
 
-function Canvas({ item }: { item: Pick<Generation, 'resultUrl' | 'prompt'> }) {
+function Canvas({ item }: { item: Pick<Generation, 'resultUrl' | 'prompt' | 'type'> }) {
   const [zoom, setZoom] = useState(1);
   const [state, setState] = useState<'loading' | 'loaded' | 'failed'>('loading');
   const viewport = useRef<HTMLDivElement>(null);
+
+  if (item.type.includes('video')) {
+    return (
+      <div className={styles.canvas}>
+        <video
+          className={styles.player}
+          src={item.resultUrl}
+          aria-label={item.prompt || '\u751f\u6210\u89c6\u9891'}
+          controls
+          autoPlay
+          playsInline
+          preload="auto"
+        />
+      </div>
+    );
+  }
 
   function resize(next: number) {
     const frame = viewport.current;
@@ -144,7 +160,7 @@ export function MediaPreview({ media, onClose }: { media: PreviewMedia; onClose:
               }}
             />
           ) : (
-            <Canvas key={src} item={{ resultUrl: src, prompt: title }} />
+            <Canvas key={src} item={{ resultUrl: src, prompt: title, type: 'gemini-image' }} />
           )}
         </Dialog.Content>
       </Dialog.Portal>
@@ -168,6 +184,7 @@ export function StudioPreview({
     ['\u6bd4\u4f8b', params.aspectRatio],
     ['\u5206\u8fa8\u7387', params.imageSize || params.size],
     ['\u753b\u8d28', params.quality],
+    ['\u65f6\u957f', params.duration ? `${params.duration}s` : undefined],
     ['\u6d88\u8017\u79ef\u5206', formatBalance(item.cost)],
   ].filter(([, value]) => value);
 
@@ -262,7 +279,9 @@ export function StudioPreview({
             </div>
             <div className={styles.controls}>
               <div className={styles.row}>
-                <a href={item.resultUrl} target="_blank" rel="noopener noreferrer"><ExternalLink />{'\u67e5\u770b\u539f\u56fe'}</a>
+                <a href={item.resultUrl} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink />{item.type.includes('video') ? '\u67e5\u770b\u539f\u89c6\u9891' : '\u67e5\u770b\u539f\u56fe'}
+                </a>
                 {onRemoveGeneration && (
                   <button className={styles.remove} disabled={!!busyGenerationId} onClick={() => onRemoveGeneration(item)}>
                     <Trash2 />{'\u5220\u9664'}
@@ -283,9 +302,10 @@ export function StudioPreview({
                     try { await onDownload(item); } finally { setDownloading(undefined); }
                   }}
                 >
-                  {downloading === item.id ? <Loader2 className="animate-spin" /> : <Download />}{'\u4e0b\u8f7d\u56fe\u7247'}
+                  {downloading === item.id ? <Loader2 className="animate-spin" /> : <Download />}
+                  {item.type.includes('video') ? '\u4e0b\u8f7d\u89c6\u9891' : '\u4e0b\u8f7d\u56fe\u7247'}
                 </button>
-                <button
+                {onRemix && <button
                   className={styles.primary}
                   title={'\u5c06\u63d0\u793a\u8bcd\u548c\u53c2\u6570\u586b\u56de\u521b\u4f5c\u6846'}
                   onClick={() => {
@@ -295,7 +315,7 @@ export function StudioPreview({
                   }}
                 >
                   <RotateCcw />{'\u518d\u6b21\u751f\u6210'}
-                </button>
+                </button>}
               </div>
             </div>
           </aside>

@@ -211,6 +211,7 @@
 }
 .send svg { width: 56%; height: 56%; }
 
+
 @media (max-width: 960px) {
   .content { width: min(64vw, 540px); }
   .row { gap: 1em; }

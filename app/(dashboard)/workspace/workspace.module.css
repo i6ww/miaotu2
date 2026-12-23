@@ -8,6 +8,79 @@
   min-height: 100%;
   background: linear-gradient(165deg,#0a131e, #080f17 60%);
 }
+:global(:root:not(.dark)) .page {
+  --line: var(--day-line);
+  --text: var(--day-ink);
+  --muted: var(--day-muted);
+  background: var(--studio-bg, var(--day-canvas));
+}
+:global(:root:not(.dark)) .hero { background: linear-gradient(165deg,#fff,#f0f6fb 60%); border-color: #cbdce8; }
+:global(:root:not(.dark)) .gridFloor { opacity: .35; }
+:global(:root:not(.dark)) .stage :is(.prompt, .picture, .video) {
+  background: linear-gradient(145deg, #fff, #edf7ff);
+  border-color: #96ceec;
+  box-shadow: 0 .6cqw 1.4cqw var(--day-shadow), inset 0 0 0 1px white;
+}
+:global(:root:not(.dark)) .stage strong svg,
+:global(:root:not(.dark)) .video span { color: var(--day-blue); background: #e0f3ffed; }
+:global(:root:not(.dark)) .video video { background: var(--day-canvas); }
+:global(:root:not(.dark)) .prompt p {
+  background: var(--day-field);
+  border-color: var(--day-field);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--day-body);
+}
+:global(:root:not(.dark)) .signature { color: var(--day-blue); }
+:global(:root:not(.dark)) .stage .wire { filter: drop-shadow(0 1px 3px #008ccd40); }
+:global(:root:not(.dark)) .intro h1 { color: #183047; }
+:global(:root:not(.dark)) .intro p, :global(:root:not(.dark)) .intro small { color: #536e86; }
+:global(:root:not(.dark)) .intro button { background: linear-gradient(110deg, #007cb0, #1265c4); }
+:global(:root:not(.dark)) .intro button:hover { background: #0069a6; }
+:global(:root:not(.dark)) .starters button { --tint: var(--day-blue); }
+:global(:root:not(.dark)) .starters button:nth-child(2) { --tint: #8845bd; }
+:global(:root:not(.dark)) .starters button:nth-child(3) { --tint: #245cbe; }
+:global(:root:not(.dark)) .starters button:nth-child(4) { --tint: var(--day-success); }
+:global(:root:not(.dark)) .starters button, :global(:root:not(.dark)) .projects article { background: #fff; border-color: #d5e1ed; color: #183047; }
+:global(:root:not(.dark)) .starters button:hover, :global(:root:not(.dark)) .projects article:hover { background: #f1f7fb; border-color: #8bc7e6; }
+:global(:root:not(.dark)) .toolbar label,
+:global(:root:not(.dark)) .sort,
+:global(:root:not(.dark)) .views,
+:global(:root:not(.dark)) .status button,
+:global(:root:not(.dark)) .dialog input,
+:global(:root:not(.dark)) .dialog button[type=button] {
+  color: var(--day-body);
+  background: var(--day-panel);
+  border-color: var(--day-control);
+}
+:global(:root:not(.dark)) .toolbar label:focus-within { border-color: var(--day-focus); }
+:global(:root:not(.dark)) .toolbar input::placeholder,
+:global(:root:not(.dark)) .options { color: var(--day-muted); }
+:global(:root:not(.dark)) .sort:is(:hover, [data-state=open]),
+:global(:root:not(.dark)) .views button:hover,
+:global(:root:not(.dark)) .status button:hover,
+:global(:root:not(.dark)) .dialog button[type=button]:hover { color: var(--day-blue); background: var(--day-hover); }
+:global(:root:not(.dark)) .toolbar input { color: #183047; }
+:global(:root:not(.dark)) .views button { color: #62778b; }
+:global(:root:not(.dark)) .views button[aria-pressed=true] { color: #006c9e; background: #e1f2fa; border-color: #b7ddeb; }
+:global(:root:not(.dark)) .caption time { color: var(--muted); }
+:global(:root:not(.dark)) .caption svg { color: var(--day-blue); }
+:global(:root:not(.dark)) .preview {
+  background: radial-gradient(#bdd6e9 .8px, transparent 1px) 0 0 / 11px 11px, linear-gradient(145deg, #f8fcff, #eaf3fb);
+  color: var(--day-blue);
+}
+:global(:root:not(.dark)) .preview :is(b, img) { border-color: #a0c9e3; box-shadow: 0 3px 8px var(--day-shadow); }
+:global(:root:not(.dark)) .preview b { color: var(--day-body); background: var(--day-panel); }
+:global(:root:not(.dark)) .options:hover,
+:global(:root:not(.dark)) .options[data-state=open] { color: #183047; background: #eaf3f9; }
+:global(:root:not(.dark)) .menu,
+:global(:root:not(.dark)) .dialog { color: #183047; background: #fff; border-color: #d5e1ed; box-shadow: 0 12px 42px var(--day-shadow); }
+:global(:root:not(.dark)) .overlay { background: var(--day-shade); }
+:global(:root:not(.dark)) .dialog button[type=submit] { background: var(--day-blue); border-color: transparent; }
+:global(:root:not(.dark)) .dialog button[data-danger=true] { background: var(--day-error); }
+:global(:root:not(.dark)) .dialog button[type=submit]:enabled:hover { filter: brightness(.9); }
+:global(:root:not(.dark)) .menu [data-active=true] { color: #006c9e; background: #e1f2fa; }
+:global(:root:not(.dark)) .menu [data-highlighted] { color: #183047; background: #eaf3f9; }
+:global(:root:not(.dark)) .dialog p { color: #536e86; }
 .page button, .menu [role="menuitem"] { transition: background .18s, border-color .18s, color .18s, transform .18s; }
 .page button:disabled { cursor: wait; opacity: .68; }
 .page :focus-visible, .dialog :focus-visible { outline: 2px solid #4bcfff; outline-offset: 2px; }

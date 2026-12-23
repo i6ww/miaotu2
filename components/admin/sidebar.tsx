@@ -14,6 +14,8 @@ import {
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import s from './admin-shell.module.css';
 
+const imageCreationHref = '/image';
+
 type Section = { title: string; links: [string, string, LucideIcon, boolean?][] };
 const sections: Section[] = [
   { title: '\u8fd0\u8425\u4e2d\u5fc3', links: [
@@ -23,7 +25,7 @@ const sections: Section[] = [
   ] },
   { title: '\u7528\u6237\u7ba1\u7406', links: [
     ['/admin/users', '\u7528\u6237\u5217\u8868', Users, true],
-    ['/admin/invites', '\u9080\u8bf7\u7801', UserPlus],
+    ['/admin/invites', '\u9080\u8bf7\u7ba1\u7406', UserPlus],
     ['/admin/redemption', '\u5361\u5bc6\u7ba1\u7406', Ticket, true],
   ] },
   { title: '\u6a21\u578b\u4e0e\u6e20\u9053', links: [
@@ -65,7 +67,7 @@ export function AdminShell({ role, name, children }: {
   role: 'admin' | 'moderator'; name: string; children: ReactNode;
 }) {
   const path = usePathname();
-  const reporting = path === '/admin' || path === '/admin/generations';
+  const reporting = path === '/admin' || path === '/admin/generations' || path === '/admin/stats';
   const admin = role === 'admin';
   const [collapsed, setCollapsed] = useState(false);
   const [mobile, setMobile] = useState(false);
@@ -111,7 +113,7 @@ export function AdminShell({ role, name, children }: {
       </nav>
       <div className={s.footer}>
         {!compact && <div className={s.identity}>{avatar}<span>{name || roleName}</span><small>{roleName}</small></div>}
-        <Link href="/" aria-label={'\u8fd4\u56de\u524d\u53f0'} title={'\u8fd4\u56de\u524d\u53f0'}><ArrowLeft size={16} />{!compact && '\u8fd4\u56de\u524d\u53f0'}</Link>
+        <Link href={imageCreationHref} aria-label={'\u8fd4\u56de\u524d\u53f0'} title={'\u8fd4\u56de\u524d\u53f0'}><ArrowLeft size={20} />{!compact && '\u8fd4\u56de\u524d\u53f0'}</Link>
       </div>
     </>;
   }
@@ -163,14 +165,15 @@ export function AdminShell({ role, name, children }: {
               <button aria-label={'\u5237\u65b0\u6570\u636e'} title={'\u5237\u65b0\u6570\u636e'} onClick={() => setRevision(n => n + 1)}>
                 <RefreshCw key={revision} size={20} className={revision ? s.spin : undefined} />
               </button>
-            ) : <ThemeToggle />}
+            ) : null}
+            <ThemeToggle />
             <Menu.Root>
               <Menu.Trigger className={s.account} aria-label={'\u8d26\u6237\u83dc\u5355'}>
                 {avatar}<span>{name || roleName}</span><ChevronDown size={16} />
               </Menu.Trigger>
               <Menu.Portal>
                 <Menu.Content align="end" sideOffset={12} className={s.menu}>
-                  <Menu.Item asChild><Link href="/"><ArrowLeft size={16} />{'\u8fd4\u56de\u524d\u53f0'}</Link></Menu.Item>
+                  <Menu.Item asChild><Link href={imageCreationHref}><ArrowLeft size={16} />{'\u8fd4\u56de\u524d\u53f0'}</Link></Menu.Item>
                   <Menu.Item onSelect={() => void signOut({ callbackUrl: '/login' })}>
                     <LogOut size={16} />{'\u9000\u51fa\u767b\u5f55'}
                   </Menu.Item>

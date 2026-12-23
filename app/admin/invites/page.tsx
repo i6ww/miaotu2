@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { InviteDashboard } from './dashboard';
 import {
   CalendarClock,
   Check,
@@ -259,9 +260,10 @@ export default function InvitesPage() {
 
   return (
     <div className="space-y-6">
+      <InviteDashboard />
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div>
-          <h1 className="text-3xl font-light text-foreground">邀请码管理</h1>
+          <h2 className="text-xl font-semibold text-foreground">{'\u4e00\u6b21\u6027\u6d3b\u52a8\u7801\u4e0e\u65e7\u7801'}</h2>
           <p className="text-foreground/50 mt-1">
             {siteConfig.inviteEnabled
               ? siteConfig.inviteRewardEnabled

@@ -44,14 +44,21 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('light');
 
   useEffect(() => {
-    const storedTheme = window.localStorage.getItem(STORAGE_KEY) as Theme | null;
-    const initialTheme =
-      storedTheme === 'light' || storedTheme === 'dark' || storedTheme === 'system'
-        ? storedTheme
-        : 'system';
-
-    setThemeState(initialTheme);
-    setResolvedTheme(applyTheme(initialTheme));
+    const sync = (value: string | null) => {
+      const next = value === 'light' || value === 'dark' ? value : 'system';
+      setThemeState(next);
+      setResolvedTheme(applyTheme(next));
+    };
+    try {
+      sync(window.localStorage.getItem(STORAGE_KEY));
+    } catch {
+      sync(null);
+    }
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === STORAGE_KEY || event.key === null) sync(event.newValue);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
   useEffect(() => {
@@ -66,8 +73,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const setTheme = useCallback((nextTheme: Theme) => {
     setThemeState(nextTheme);
-    window.localStorage.setItem(STORAGE_KEY, nextTheme);
     setResolvedTheme(applyTheme(nextTheme));
+    try {
+      window.localStorage.setItem(STORAGE_KEY, nextTheme);
+    } catch {
+      // Storage may be blocked. The current tab can still switch themes.
+    }
   }, []);
 
   const toggleTheme = useCallback(() => {

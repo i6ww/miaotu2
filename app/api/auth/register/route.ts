@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createUser, getSystemConfig } from '@/lib/db';
+import { InviteError, resolveInvite } from '@/lib/invitations';
 import {
   normalizeEmail,
   validateEmailPolicy,
@@ -17,7 +18,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { name, email, password, emailCode } = await request.json();
+    const { name, email, password, emailCode, inviteCode } = await request.json();
     const normalizedEmail = normalizeEmail(email);
 
     if (!name || !normalizedEmail || !password) {
@@ -43,6 +44,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const code = config.inviteSettings.enabled && typeof inviteCode === 'string'
+      ? inviteCode.trim().toUpperCase() : '';
+    if (code && !await resolveInvite(code)) throw new InviteError('\u9080\u8bf7\u7801\u65e0\u6548\u6216\u5df2\u8fc7\u671f\uff0c\u8bf7\u4fee\u6539\u6216\u6e05\u7a7a\u540e\u7ee7\u7eed\u6ce8\u518c');
+
     const emailPolicy = validateEmailPolicy(
       normalizedEmail,
       config.emailVerification
@@ -65,7 +70,9 @@ export async function POST(request: NextRequest) {
     }
 
     // 创建用户
-    const user = await createUser(normalizedEmail, password, name);
+    const user = await createUser(normalizedEmail, password, name, 'user', undefined, {
+      code, verified: config.emailVerification.enabled,
+    });
 
     return NextResponse.json({
       success: true,
@@ -76,6 +83,7 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
+    if (error instanceof InviteError) return NextResponse.json({ error: error.message }, { status: 400 });
     console.error('Registration error:', error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : '注册失败' },

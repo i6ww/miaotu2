@@ -189,3 +189,29 @@
 @media (max-width: 359px) {
   .credits { display: none; }
 }
+
+:global(:root:not(.dark)) .shell,
+:global(:root:not(.dark)) .selectMenu {
+  --studio-bg: #f5f8fc;
+  --studio-border: #d5e0eb;
+  --studio-hover: #e8f1f8;
+  --studio-selected: #d9eff9;
+  --line: #dce5ee;
+  --studio-dock: linear-gradient(120deg, #fff, #f3f8fc);
+  --muted-text: #62778b;
+}
+:global(:root:not(.dark)) .shell { color: #183047; }
+:global(:root:not(.dark)) .tagline { color: #35627d; }
+:global(:root:not(.dark)) .brand img:first-child { filter: var(--day-logo); }
+:global(:root:not(.dark)) .brand img:last-child { filter: var(--day-logo); }
+:global(:root:not(.dark)) .bell,
+:global(:root:not(.dark)) .tasks,
+:global(:root:not(.dark)) .rail a { color: #536b81; }
+:global(:root:not(.dark)) .credits { background: #eaf5fa; color: #164b66; border-color: #b8dce9; }
+:global(:root:not(.dark)) .rail a:hover { color: #125676; background: #eaf3f9; }
+:global(:root:not(.dark)) .rail [aria-current] { color: #006c9e; }
+:global(:root:not(.dark)) .selectMenu[role="listbox"] { color: #183047; box-shadow: 0 12px 36px #254e7226; }
+:global(:root:not(.dark)) .selectMenu [role="option"] > span:not(:last-child) { color: #62778b; }
+:global(:root:not(.dark)) .selectMenu [data-highlighted] { color: #183047; }
+:global(:root:not(.dark)) .selectMenu [data-state="checked"] { color: #006c9e; }
+:global(:root:not(.dark)) .main[data-scrollable] { scrollbar-color: #aac1d4 #f5f8fc; }
