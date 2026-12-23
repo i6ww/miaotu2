@@ -1,0 +1,169 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: #03060bd9;
+  backdrop-filter: blur(14px);
+}
+.viewer {
+  --line: #263244;
+  --muted: #9cacc0;
+  position: fixed;
+  inset: 0;
+  z-index: 81;
+  margin: auto;
+  width: min(95vw, 1850px);
+  height: 92dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 25vw, 420px);
+  grid-template-rows: 62px minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  color: #eef4fb;
+  background: #0c1018;
+  box-shadow: 0 28px 100px #0009;
+  overflow: hidden;
+  outline: none;
+  font: 500 14px/1.5 "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color-scheme: dark;
+}
+.viewer :is(button, a), .header, .nav, .zoom, .heading, .row, .details dl > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.viewer :is(button, a) {
+  justify-content: center;
+  border-radius: 10px;
+  min-width: 34px;
+  min-height: 34px;
+  transition: background .16s, color .16s;
+}
+.viewer :is(button, a):focus-visible { outline: 2px solid #28bdf3; outline-offset: -2px; }
+.viewer :is(button:enabled, a):hover { background: #14283b; color: #62d7ff; }
+.viewer button:disabled { opacity: .38; cursor: default; }
+.viewer svg { width: 18px; height: 18px; flex-shrink: 0; }
+.header {
+  grid-column: 1 / -1;
+  border-bottom: 1px solid var(--line);
+  padding: 0 20px 0 26px;
+  justify-content: space-between;
+}
+.header h2 { font-size: 18px; font-weight: 600; }
+.header > button { margin-left: 8px; }
+.nav { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--muted); }
+.nav span { min-width: 55px; text-align: center; }
+.canvas {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  background: radial-gradient(ellipse, #122033, #060a10 78%);
+}
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.image { display: block; max-width: none; object-fit: contain; user-select: none; }
+.retry { position: absolute; inset: 0; margin: auto; width: fit-content; height: fit-content; padding: 10px 16px; }
+.zoom {
+  position: absolute;
+  bottom: 18px;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 15px;
+  border: 1px solid #ffffff24;
+  background: #0c1018de;
+  box-shadow: 0 4px 20px #0005;
+  backdrop-filter: blur(12px);
+  font-variant-numeric: tabular-nums;
+}
+.zoom button:nth-child(2) { min-width: 56px; font-size: 13px; }
+.viewer.mediaOnly {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 54px minmax(0, 1fr);
+}
+.mediaOnly h2 {
+  margin-right: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mediaOnly .image { cursor: zoom-in; }
+.mediaOnly .viewport:has(~ .zoom button:first-child:enabled) .image { cursor: zoom-out; }
+.player {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  background: #03060b;
+}
+.panel {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--line);
+}
+.promptPanel { padding: 19px 24px 12px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.metadata { padding: 12px 24px; flex: 0 0 auto; border-top: 1px solid var(--line); }
+.heading, .metadata dl > div { justify-content: space-between; }
+.heading button { padding: 0 8px; font-size: 13px; color: #53caf6; }
+.heading svg { width: 15px; }
+.promptPanel h3, .metadata h3 { font-size: 16px; font-weight: 600; }
+.prompt {
+  padding: 9px 0 17px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #d7e2f0;
+  line-height: 1.85;
+  font-weight: 400;
+}
+.metadata dl { margin-top: 10px; }
+.metadata dl > div { align-items: baseline; padding-block: 7px; }
+.metadata dt { color: var(--muted); flex-shrink: 0; }
+.metadata dd { text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.controls { margin-top: auto; border-top: 1px solid var(--line); padding: 12px 20px 20px; display: grid; gap: 9px; }
+.row > :is(button, a) { flex: 1; height: 43px; border: 1px solid #293c52; background: #121d2b; }
+.row:first-child > :is(button, a) { flex: none; border: none; background: transparent; color: var(--muted); height: 36px; padding: 0 6px; }
+.row:first-child { justify-content: space-between; }
+.controls .remove:enabled:hover { background: #37202a; color: #ffabb9; }
+.row .primary { color: white; background: #0ea0d3; border-color: #16addf; font-weight: 600; }
+.row .primary:enabled:hover { background: #0ab2e9; color: white; }
+@media (max-width: 800px) {
+  .viewer {
+    width: 100%;
+    height: 100dvh;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 54px minmax(130px, 30dvh) minmax(0, 1fr);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    border: none;
+    border-radius: 0;
+  }
+  .header { position: sticky; top: 0; background: #0c1018; z-index: 1; padding: 0 12px 0 18px; }
+  .header h2 { font-size: 16px; }
+  .nav { gap: 2px; }
+  .panel { min-height: 0; overflow: hidden; border: none; }
+  .promptPanel { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px 18px 8px; }
+  .metadata { flex: none; max-height: none; overflow: visible; padding: 12px 18px; }
+  .prompt { padding: 6px 0 14px; margin-bottom: 15px; }
+  .metadata dl > div { padding-block: 4px; }
+  .controls { flex: none; margin-top: 0; padding: 8px 16px max(18px, env(safe-area-inset-bottom)); }
+  .zoom { bottom: 10px; }
+  .row > :is(button, a) { font-size: 13px; gap: 6px; }
+}
+@media (max-height: 480px) and (min-width: 801px) {
+  .panel { overflow-y: auto; }
+  .promptPanel { flex: none; overflow: visible; }
+  .metadata { flex: none; max-height: none; overflow: visible; }
+}
+.more { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+.more summary { cursor: pointer; color: var(--muted); }
+.more > div { margin-top: 8px; }
+.more p, .more a { overflow-wrap: anywhere; max-height: 112px; overflow: auto; }
+.more a { display: block; color: #55d2ff; }

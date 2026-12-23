@@ -1,0 +1,97 @@
+.overlay, .modal {
+  position: fixed;
+  z-index: 10000;
+}
+.overlay {
+  inset: 0;
+  background: rgb(3 6 12 / 73%);
+}
+.modal {
+  top: 50%;
+  left: 50%;
+  width: min(460px, calc(100vw - 32px));
+  transform: translate(-50%, -50%);
+  outline: none;
+}
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(460px, 100%);
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  padding: 4px;
+  border-radius: 22px;
+  background: white;
+  color: #121822;
+  box-shadow: 0 20px 80px #0005;
+  overflow-wrap: anywhere;
+  text-align: left;
+  font: 500 15px/1.6 "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 18px;
+}
+.close {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #07101eb3;
+  color: white;
+}
+.close:hover { background: #091526; }
+.close:focus-visible, .action:focus-visible { outline: 3px solid #0ea0d3; outline-offset: 2px; }
+.hero {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 18px;
+  color: white;
+  background: linear-gradient(135deg, #050d1d, #12456b);
+  text-align: center;
+}
+.hero > * { grid-area: 1/1; }
+.hero img { width: 100%; height: auto; }
+.hero strong, .hero span {
+  position: relative;
+  place-self: stretch;
+  display: grid;
+  align-items: center;
+  padding: 48px 24px 38px;
+  font-size: clamp(21px, 5vw, 29px);
+  line-height: 1.35;
+  letter-spacing: .025em;
+  text-shadow: 0 2px 12px #0009;
+  background: linear-gradient(120deg, #02091b96, #00092054);
+}
+.hero span { font-size: 14px; }
+.lines { display: grid; gap: 10px; padding: 22px 22px 20px; }
+.lines:first-child { padding-top: 50px; }
+.lines li { display: flex; align-items: flex-start; gap: 9px; }
+.lines svg { margin-top: 5px; flex: none; color: #0c86b0; }
+.action {
+  flex: none;
+  display: block;
+  margin: 10px 12px 12px;
+  padding: 12px;
+  background: #10141b;
+  color: white;
+  text-align: center;
+  border-radius: 15px;
+  font-weight: 600;
+}
+.action:hover { background: #087ba6; }
+@media (prefers-reduced-motion: no-preference) {
+  .modal { animation: appear .22s ease-out; }
+}
+@keyframes appear {
+  from { opacity: 0; transform: translate(-50%, -47%) scale(.97); }
+}

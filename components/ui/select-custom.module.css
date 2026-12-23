@@ -1,0 +1,63 @@
+.modelMenu[role="listbox"] {
+  width: min(100vw - 2rem, max(27rem, var(--radix-select-trigger-width)));
+}
+
+.scrollable[data-radix-select-viewport] {
+  /* Reserve the menu border and the viewport's vertical padding. */
+  --room: calc(var(--radix-select-content-available-height, 100dvh) - 2px);
+  --row: clamp(32px, (var(--room) - 8px) / var(--visible-rows), 52px);
+  min-height: 0;
+  max-height: min(var(--room), calc(var(--row) * var(--visible-rows) + 8px));
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #507693 transparent;
+}
+
+.scrollable [role="option"] {
+  height: var(--row);
+  padding-block: 0;
+  display: grid;
+  grid-template-columns: fit-content(90%) minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  container-type: size;
+}
+
+.scrollable [role="option"] > div,
+.scrollable [role="option"] > span:not(:last-child) {
+  grid-column: 1 / -1;
+}
+
+.scrollable [role="option"] > div > span,
+.scrollable [role="option"] > span:not(:last-child) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  margin-top: 0;
+}
+
+.scrollable [role="option"] > span:last-child {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+@container (height < 44px) {
+  .scrollable [role="option"] > div:has(+ span:not(:last-child)) {
+    grid-column: 1;
+  }
+
+  .scrollable [role="option"] > span:not(:last-child) {
+    grid-column: 2;
+    margin-left: 10px;
+  }
+}
+
+.scrollable[data-radix-select-viewport]::-webkit-scrollbar {
+  display: block;
+  width: 6px;
+}
+
+.scrollable[data-radix-select-viewport]::-webkit-scrollbar-thumb {
+  background: #507693;
+  border-radius: 3px;
+}

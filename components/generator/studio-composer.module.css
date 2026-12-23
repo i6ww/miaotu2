@@ -1,0 +1,188 @@
+.studio {
+  --gutter: clamp(20px, 1.7vw, 36px);
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.fade {
+  position: absolute;
+  pointer-events: none;
+  bottom: 0;
+  width: 100%;
+  height: calc(var(--dock-height, 220px) + 85px);
+  background: linear-gradient(0deg, #060911f5, #070b12a8 50%, transparent);
+}
+.dock {
+  position: absolute;
+  z-index: 12;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1520px, max(80%, 1140px), 100% - 48px);
+  padding: clamp(18px, 1.35vw, 26px);
+  background: var(--studio-dock);
+  border: 1px solid #268db6b0;
+  border-radius: 26px;
+  box-shadow: 0 12px 48px #000a, 0 0 24px #00b6ff1a, inset 0 1px 0 #72e6ff20;
+  backdrop-filter: blur(32px) saturate(125%);
+  transition: border-color .2s, box-shadow .2s;
+}
+.dock:focus-within { border-color: #14b7ee; box-shadow: 0 10px 46px #0009, 0 0 24px #00baff36; }
+.prompt, .controls, .options, .pill, .generate, .generate span, .advanced {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.prompt { align-items: flex-start; gap: 23px; margin-bottom: 20px; }
+.prompt textarea {
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  font-size: clamp(16px, 1vw, 18px);
+  font-weight: 400;
+  line-height: 1.65;
+  flex: 1;
+  min-width: 0;
+  min-height: clamp(78px, 8vh, 98px);
+  max-height: min(23dvh, 220px);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  padding-top: 3px;
+}
+.prompt textarea::placeholder { color: #93a2b6; }
+.prompt > span, .advanced > span { color: #99aec4; font-size: 13px; }
+.prompt > div > button:first-of-type {
+  background: var(--studio-bg);
+  border: 1px dashed #4d728d;
+  border-radius: 14px;
+}
+.prompt > div > button:first-of-type:hover { border-color: #44caff; }
+.prompt > div > button:first-of-type > svg { color: #51caff; }
+.prompt > div > button:not(:first-of-type):has(svg) {
+  color: #cef2ff;
+  background: #16334a;
+  border: 1px solid #417292;
+}
+.prompt > div > button:not(:first-of-type):hover { background: #087fad; }
+.prompt > div > button:first-of-type > span { color: #b7cbdc; font-size: 12px; }
+.prompt > div > button:first-of-type > span:last-child { font-size: 10px; opacity: .7; }
+.controls { justify-content: space-between; }
+.options { flex-wrap: wrap; min-width: 0; }
+.option { position: relative; min-width: 0; }
+.option > svg { position: absolute; top: 50%; left: 13px; transform: translateY(-50%); pointer-events: none; color: #a9bfd4; }
+.option:first-child > svg { color: #39cbfe; }
+.option > button, .pill {
+  padding: 0 14px;
+  gap: 8px;
+  border-radius: 24px;
+  height: 41px;
+  font-size: 14px;
+  color: #e4edf6;
+  white-space: nowrap;
+  border: 1px solid var(--studio-border);
+  background: var(--studio-bg);
+  transition: .15s;
+}
+.option > button { padding-left: 38px; }
+.option > button > span:first-child { min-width: 0; max-width: clamp(114px, 10vw, 205px); overflow: hidden; }
+.option > button > span:first-child span { max-width: 100%; }
+.option > button:hover, .pill:hover { background: var(--studio-hover); border-color: #3494c0; }
+.option > button[aria-expanded="true"], .pill[aria-expanded="true"] {
+  background: var(--studio-selected);
+  border-color: var(--blue);
+}
+.generate {
+  flex-shrink: 0;
+  border-radius: 16px;
+  padding: 0 clamp(16px, 1.4vw, 28px);
+  height: 52px;
+  font-size: 17px;
+  font-weight: 650;
+  justify-content: center;
+  background: var(--studio-generate);
+  color: #fff;
+  box-shadow: 0 5px 22px #008aff32, inset 0 1px 0 #ffffff42;
+  transition: .2s;
+}
+.generate span { font-size: 15px; gap: 5px; border-left: 1px solid #ffffff52; margin-left: 4px; padding-left: 14px; }
+.generate:hover { filter: brightness(1.1); }
+.generate:disabled { opacity: .6; cursor: not-allowed; }
+.warning, .advanced {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  padding: 14px;
+  border-radius: 17px;
+  border: 1px solid #28394f;
+  background: #101924;
+  box-shadow: 0 5px 24px #0009;
+  max-width: 100%;
+}
+.prompt .referencePanel, .dock .advanced {
+  --foreground: 214 42% 94%;
+  --border: 213 32% 31%;
+  --background: 209 49% 15%;
+  --card: 217 36% 13%;
+  background: var(--studio-bg);
+  border-color: var(--studio-border);
+  box-shadow: 0 12px 36px #0009;
+}
+.referencePanel button:hover { border-color: #3494c0; }
+.advanced { right: 15%; flex-wrap: wrap; }
+.warning {
+  left: 50%;
+  right: auto;
+  width: min(560px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  max-height: 34dvh;
+  overflow: auto;
+  font-size: 14px;
+  z-index: 2;
+}
+.warning button {
+  margin-top: 8px;
+  padding: 4px 11px;
+  border: 1px solid #39718f;
+  border-radius: 8px;
+  color: #bdeaff;
+  background: #132c3e;
+}
+.warning button:hover { color: #fff; background: #17415b; border-color: #42bdeb; }
+@media (max-width: 1160px) {
+  .options { gap: 6px; }
+  .option > button, .pill { font-size: 13px; height: 37px; gap: 5px; padding-inline: 10px; }
+  .option > button { padding-left: 32px; }
+  .option > svg { left: 10px; }
+  .generate { padding-inline: 16px; height: 46px; font-size: 15px; }
+}
+@media (max-width: 970px) {
+  .dock { bottom: max(12px, env(safe-area-inset-bottom)); width: calc(100% - 26px); border-radius: 20px; }
+  .controls { flex-direction: column; align-items: stretch; }
+  .options { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .options > * { flex-shrink: 0; }
+  .options { scrollbar-width: thin; scrollbar-color: #35516a transparent; padding-bottom: 3px; }
+  .prompt { margin-bottom: 15px; gap: 16px; }
+  .prompt textarea { min-height: 70px; }
+  .advanced { right: 0; }
+}
+@media (max-width: 670px), (max-height: 610px) {
+  .studio { --gutter: 12px; }
+  .dock { padding: 14px; }
+  .prompt > div, .prompt > div > button:first-of-type { width: 62px; height: 62px; }
+  .prompt > div > button:first-of-type > span:last-child { display: none; }
+  .prompt > div > button:first-of-type > span { font-size: 10px; }
+  .prompt > div > div { max-width: calc(100vw - 56px); }
+  .prompt textarea { min-height: 62px; max-height: 16dvh; font-size: 16px; padding: 0; line-height: 1.4; }
+  .prompt > span { position: absolute; right: 14px; top: -24px; background: #101621; padding: 2px 9px; border-radius: 8px; }
+  .generate { height: 43px; border-radius: 12px; }
+  .option > button, .pill { height: 34px; }
+}
+@media (max-height: 510px) {
+  .dock { bottom: 6px; padding: 10px; }
+  .prompt { margin-bottom: 10px; }
+  .controls { flex-direction: row; align-items: center; }
+  .generate { font-size: 13px; gap: 4px; padding-inline: 9px; }
+  .generate > svg { display: none; }
+  .generate span { padding-left: 6px; }
+}

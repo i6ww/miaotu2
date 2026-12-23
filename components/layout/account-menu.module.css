@@ -1,0 +1,116 @@
+.trigger, .avatar, .card, .balance, .item, .dialog h2, .actions, .actions button, .close {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.trigger { flex-shrink: 0; color: #a8bacf; }
+.trigger[aria-expanded="true"], .trigger:hover { color: #47cfff; }
+.trigger[aria-expanded="true"] .avatar, .trigger:hover .avatar { border-color: #47cfff; }
+.avatar {
+  width: 38px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+  background: linear-gradient(135deg, #376887, #14415a 55%, #133149);
+  border: 1px solid #57809c;
+}
+.menu, .dialog {
+  z-index: 110;
+  color: #f4f7fb;
+  background: #111a27;
+  border: 1px solid #2c4158;
+  border-radius: 18px;
+  box-shadow: 0 20px 64px #0009, inset 0 1px #ffffff08;
+  font: 500 15px/1.5 "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #31475a transparent;
+  outline: none;
+}
+.menu {
+  width: min(308px, calc(100vw - 20px));
+  max-height: var(--radix-dropdown-menu-content-available-height);
+  padding: 9px;
+}
+.card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 11px;
+  padding: 17px 13px;
+  margin-bottom: 7px;
+  background: radial-gradient(ellipse at 100% 0%, #0b7aa94f, transparent 75%), linear-gradient(120deg, #172e45, #0e2235);
+  border: 1px solid #235375;
+  border-radius: 12px;
+}
+.card .avatar { width: 42px; font-size: 18px; }
+.card strong { font-size: 16px; }
+.balance { margin-top: 3px; gap: 5px; color: #70ddff; font-size: 14px; overflow-wrap: anywhere; }
+.card button {
+  border-radius: 9px;
+  padding: 7px 13px;
+  color: white;
+  background: #0ea0d3;
+  font-weight: 600;
+}
+.card button[data-highlighted], .actions .primary:hover { background: #0ab1e6; outline: none; }
+.item { min-height: 44px; gap: 13px; padding: 9px 13px; border-radius: 9px; cursor: pointer; outline: none; }
+.item svg { color: #a5bbd3; }
+.item > :last-child:not(:first-child) { margin-left: auto; font-size: 14px; color: #95a9c1; }
+.item[data-highlighted], .item[aria-current] { background: #0e3449; }
+.item[data-highlighted] svg, .item[aria-current] svg, .dialog h2 svg { color: #48d4ff; }
+.line { height: 1px; background: #26374b; margin: 6px 10px; }
+.overlay { position: fixed; inset: 0; z-index: 111; background: #02070fc9; backdrop-filter: blur(5px); }
+.dialog {
+  position: fixed;
+  z-index: 112;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(460px, calc(100vw - 28px));
+  padding: clamp(20px, 4vw, 27px);
+  max-height: calc(100dvh - 32px);
+}
+.dialog h2 { font-size: 21px; font-weight: 650; }
+.close { position: absolute; top: 20px; right: 18px; padding: 8px; border-radius: 8px; color: #aec0d6; }
+.close:hover, .actions button:not(.primary):hover { background: #22364e; }
+.description { margin-top: 16px; color: #c0cfe0; }
+.details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 20px;
+  padding: 16px;
+  background: #0c141f;
+  border: 1px solid #24364a;
+  border-radius: 12px;
+  margin-block: 20px;
+  font-size: 14px;
+}
+.details dt { color: #9eb2cb; }
+.details dd { text-align: right; overflow-wrap: anywhere; }
+.details dd:last-child { color: #66d7ff; }
+.dialog h3 { font-weight: 600; font-size: 17px; }
+.dialog label { display: block; margin-top: 14px; font-size: 14px; color: #c1cfe0; }
+.dialog input {
+  display: block;
+  width: 100%;
+  background: #0b131e;
+  border-radius: 10px;
+  border: 1px solid #30445b;
+  margin-top: 6px;
+  padding: 10px 13px;
+  font-size: 16px;
+  color: white;
+}
+.dialog input[type="hidden"] { display: none; }
+.dialog input:focus { outline: 2px solid #0ea0d3; }
+.actions { margin-top: 22px; justify-content: flex-end; font-size: 14px; }
+.actions span { margin-right: auto; overflow-wrap: anywhere; }
+.actions button { background: #1a2a3e; border-radius: 10px; padding: 10px 18px; flex-shrink: 0; }
+.actions .primary { background: #0ea0d3; color: white; font-weight: 600; }
+@media (max-width: 800px) {
+  .trigger svg { display: none; }
+  .trigger .avatar { width: 32px; }
+}

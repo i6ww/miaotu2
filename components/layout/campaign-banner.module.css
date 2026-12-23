@@ -1,0 +1,79 @@
+.banner, .banner :is(a, .action) {
+  display: flex;
+  align-items: center;
+}
+.banner a:hover, .banner button:hover { opacity: .8; }
+.banner {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 44px;
+  font-family: "Inter", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  white-space: nowrap;
+  justify-content: center;
+  gap: 15px;
+  padding-inline: 44px;
+  background: #0EA0D3 center / cover no-repeat;
+  container-type: inline-size;
+  color: #fff;
+  border-bottom: 1px solid #02151e26;
+  font-size: clamp(17px, 1.25vw, 20px);
+  line-height: 1.4;
+  font-weight: 700;
+}
+.promo, .shortCopy { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.banner :is(a, .action) { min-width: 0; max-width: 40%; overflow: hidden; }
+.banner :is(a, .action) > span { overflow: hidden; text-overflow: ellipsis; }
+.banner:not([data-campaign-banner]) { padding-inline: 8px 38px; gap: 7px; }
+.banner :is(a, .action) svg, .timer { flex-shrink: 0; }
+.banner:not([data-campaign-banner]) { position: relative; z-index: 0; }
+.banner :is(a, .action) {
+  gap: 4px;
+  padding: 4px 14px;
+  font-weight: 700;
+  font-size: .9em;
+  color: #fff;
+  background: #06374a;
+  border-radius: 32px;
+}
+.banner button { position: absolute; right: 1%; padding: 10px; }
+.shortCopy { display: none; }
+.timer, .unit { display: inline-flex; align-items: center; }
+.timer {
+  font: 700 16px/1.55 "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.unit + .unit::before { content: ":"; width: .65em; text-align: center; color: #fff; }
+.clockFace {
+  overflow: hidden;
+  text-align: center;
+  min-width: 2em;
+  padding: 1px .22em;
+  background: #06374a;
+  box-shadow: inset 0 0 0 1px #ffffff14;
+  border-radius: 6px;
+}
+.clockFace > span { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .clockFace > span { animation: flipIn .28s ease-out; }
+  @keyframes flipIn {
+    from { transform: perspective(70px) translateY(-55%) rotateX(65deg); opacity: .3; }
+    to { transform: perspective(70px) translateY(0) rotateX(0); opacity: 1; }
+  }
+}
+@container (max-width: 750px) {
+  .promo { display: none; }
+  .shortCopy { display: block; font-size: 15px; }
+  .banner :is(a, .action) { font-size: 14px; padding-inline: 8px; }
+  .timer { font-size: 14px; }
+  .banner > span[aria-hidden] { display: none; }
+}
+@container (max-width: 295px) {
+  .timer ~ .shortCopy { display: none; }
+  .timer { font-size: 13px; }
+  .timer ~ :is(a, .action) svg { display: none; }
+}
+@media (max-width: 760px) {
+  .banner { gap: 7px; padding-inline: 8px 38px; font-size: 15px; }
+}

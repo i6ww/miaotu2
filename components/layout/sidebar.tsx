@@ -1,0 +1,190 @@
+'use client';
+
+import { useRecharge } from '@/app/(dashboard)/recharge/recharge-context';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { 
+  History, 
+  Shield,
+  User,
+  LayoutGrid,
+  Sparkles,
+  Workflow,
+  Images,
+  MessageSquare,
+  Video,
+} from 'lucide-react';
+import { cn, formatBalance } from '@/lib/utils';
+import type { SafeUser } from '@/types';
+import { useSiteConfig } from '@/components/providers/site-config-provider';
+
+interface SidebarProps {
+  user: SafeUser;
+  balance: number;
+}
+
+function formatRelativeTime(timestamp: number | null): string {
+  if (!timestamp) return '未更新';
+  const deltaMs = Date.now() - timestamp;
+  if (deltaMs < 60_000) return '刚刚';
+  if (deltaMs < 60 * 60_000) return `${Math.floor(deltaMs / 60_000)}分钟前`;
+  if (deltaMs < 24 * 60 * 60_000) return `${Math.floor(deltaMs / (60 * 60_000))}小时前`;
+  return `${Math.floor(deltaMs / (24 * 60 * 60_000))}天前`;
+}
+
+const navItems = [
+  { href: '/image', icon: Sparkles, label: '图片创作', description: '文生图 / 图生图', badge: 'AI', isAI: true },
+  { href: '/batch-image', icon: Images, label: '\u6279\u91cf\u751f\u56fe', description: '\u591a\u63d0\u793a\u8bcd / \u591a\u53c2\u8003\u56fe', badge: 'BATCH', isAI: true },
+  { href: '/video', icon: Video, label: '视频创作', description: '文生视频 / 图生视频', badge: 'VIDEO', isAI: true },
+  { href: '/chat', icon: MessageSquare, label: '\u5bf9\u8bdd\u804a\u5929', description: '\u63a8\u7406\u5927\u6a21\u578b', badge: 'CHAT', isAI: true },
+  { href: '/workspace', icon: Workflow, label: '工作空间', description: '可视化工作流画布', badge: null, isAI: true },
+  { href: '/video/character-card', icon: User, label: '角色卡生成', description: '从视频提取角色', badge: 'NEW', isAI: true },
+  { href: '/square', icon: LayoutGrid, label: '广场', description: '探索社区创作', badge: 'HOT', isAI: false },
+  { href: '/history', icon: History, label: '历史', description: '作品记录', badge: null, isAI: false },
+];
+
+const adminItems = [
+  { href: '/admin', icon: Shield, label: '控制台', description: '系统管理' },
+];
+
+export function Sidebar({ user, balance }: SidebarProps) {
+  const pathname = usePathname();
+  const siteConfig = useSiteConfig();
+  const { pending } = useRecharge();
+  const pendingCount = pending?.count ?? null;
+  const pendingUpdatedAt = pending?.updatedAt ?? null;
+  const visibleNavItems = navItems.filter(
+    (item) =>
+      (item.href !== '/chat' || siteConfig.chatPageEnabled) &&
+      (item.href !== '/square' || siteConfig.squareEnabled) &&
+      (item.href !== '/video/character-card' || siteConfig.characterCardEnabled)
+  );
+
+  return (
+    <>
+    <aside className="fixed left-0 top-[calc(3.5rem+var(--campaign-height))] bottom-0 w-56 bg-card/70 backdrop-blur-xl border-r border-border/70 hidden lg:flex flex-col">
+      {/* Navigation */}
+      <nav className="flex-1 px-3 py-2 space-y-1 overflow-y-auto">
+        <p className="text-[10px] font-medium text-foreground/40 uppercase tracking-[0.2em] px-3 py-2">
+          创作工具
+        </p>
+        {visibleNavItems.map((item) => {
+          const isImageEntry = item.href === '/image';
+          const isActive = isImageEntry
+            ? pathname === '/image' || pathname === '/create'
+            : pathname === item.href || pathname.startsWith(`${item.href}/`);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                'group relative flex items-center gap-3 pl-4 pr-3 py-3 rounded-xl transition-all duration-300 border border-transparent',
+                isActive
+                  ? 'bg-gradient-to-r from-sky-500/10 to-indigo-500/5 text-foreground border-border/80 shadow-[0_4px_12px_rgba(0,0,0,0.15)] backdrop-blur-md'
+                  : 'hover:bg-card/50 text-foreground/70 hover:text-foreground'
+              )}
+            >
+              {isActive && (
+                <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-md bg-gradient-to-b from-sky-400 to-indigo-500 shadow-[0_0_8px_rgba(56,189,248,0.6)]" />
+              )}
+              <div className={cn(
+                'w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-300',
+                isActive ? 'bg-gradient-to-br from-sky-500/20 to-indigo-500/20 border border-sky-500/30' : 'bg-card/60 group-hover:bg-card/85 group-hover:border-border/80 border border-transparent'
+              )}>
+                <item.icon className={cn('w-3.5 h-3.5 transition-transform duration-300 group-hover:scale-110', isActive ? 'text-sky-400' : 'text-foreground/60')} />
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center gap-2">
+                  <p className={cn(
+                    'text-sm font-semibold tracking-wide transition-colors duration-300',
+                    isActive ? 'text-foreground' : 'text-foreground/75 group-hover:text-foreground'
+                  )}>{item.label}</p>
+                  {item.badge && (
+                    <span className={cn(
+                      'text-[9px] font-bold px-1.5 py-0.5 rounded border tracking-wider transition-all duration-300',
+                      isActive ? 'bg-sky-500/20 text-sky-300 border-sky-500/35 shadow-[0_0_8px_rgba(14,165,233,0.15)]' : 'bg-card/80 text-foreground/45 border-border/50 group-hover:text-foreground/65'
+                    )}>{item.badge}</span>
+                  )}
+                </div>
+              </div>
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Admin Navigation */}
+      {user.role === 'admin' && (
+        <div className="px-3 py-4 border-t border-border/70">
+          <p className="text-[10px] font-medium text-foreground/40 uppercase tracking-[0.2em] px-3 py-2">
+            管理
+          </p>
+          {adminItems.map((item) => {
+            const isActive = pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  'group relative flex items-center gap-3 pl-4 pr-3 py-3 rounded-xl transition-all duration-300 border border-transparent',
+                  isActive
+                    ? 'bg-gradient-to-r from-sky-500/10 to-indigo-500/5 text-foreground border-border/80 shadow-[0_4px_12px_rgba(0,0,0,0.15)] backdrop-blur-md'
+                    : 'hover:bg-card/50 text-foreground/70 hover:text-foreground'
+                )}
+              >
+                {isActive && (
+                  <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-md bg-gradient-to-b from-sky-400 to-indigo-500 shadow-[0_0_8px_rgba(56,189,248,0.6)]" />
+                )}
+                <div className={cn(
+                  'w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-300',
+                  isActive ? 'bg-gradient-to-br from-sky-500/20 to-indigo-500/20 border border-sky-500/30' : 'bg-card/60 group-hover:bg-card/85 group-hover:border-border/80 border border-transparent'
+                )}>
+                  <item.icon className={cn('w-3.5 h-3.5 transition-transform duration-300 group-hover:scale-110', isActive ? 'text-sky-400' : 'text-foreground/60')} />
+                </div>
+                <div>
+                  <p className={cn(
+                    'text-sm font-semibold tracking-wide transition-colors duration-300',
+                    isActive ? 'text-foreground' : 'text-foreground/75 group-hover:text-foreground'
+                  )}>{item.label}</p>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Status Panel */}
+      <div className="px-3 py-4 border-t border-border/70">
+        <p className="text-[10px] font-medium text-foreground/40 uppercase tracking-[0.2em] px-3 py-2">
+          状态面板
+        </p>
+        <div className="space-y-3">
+          {user.role === 'admin' && pendingCount !== null && (
+            <div className="rounded-xl border border-border/70 bg-card/60 p-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-foreground/60">{'\u5168\u7ad9\u8fdb\u884c\u4e2d\u4efb\u52a1'}</span>
+                <span className="text-sm font-semibold text-foreground">
+                  {pendingCount}
+                </span>
+              </div>
+              <p className="mt-1 text-[10px] text-foreground/40">
+                {'\u66f4\u65b0\u4e8e '}{formatRelativeTime(pendingUpdatedAt)}
+              </p>
+            </div>
+          )}
+          <div className="flex items-center justify-between rounded-xl border border-border/70 bg-card/60 p-3">
+            <span className="text-xs text-foreground/60">{'\u5f53\u524d\u79ef\u5206'}</span>
+            <span className="text-sm font-semibold tabular-nums text-foreground">{formatBalance(balance)}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <div className="p-4 border-t border-border/70">
+        <div className="flex items-center justify-center gap-3">
+          <p className="text-[10px] text-foreground/40">{siteConfig.siteName} © {new Date().getFullYear()}</p>
+        </div>
+      </div>
+    </aside>
+    </>
+  );
+}
