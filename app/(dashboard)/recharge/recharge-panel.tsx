@@ -15,7 +15,13 @@ import styles from './recharge.module.css';
 interface PublicPaymentConfig {
   enabled: boolean;
   pointsPerCny: number;
-  methods: { color: string; name: string; type: string; minAmountCny?: number }[];
+  methods: {
+    color: string;
+    name: string;
+    type: string;
+    qrCode?: boolean;
+    minAmountCny?: number;
+  }[];
   amountOptions: number[];
   amountDiscounts: Record<string, number>;
   minAmountCny: number;
@@ -88,7 +94,8 @@ function PaymentForm({ config }: { config: PublicPaymentConfig }) {
     setError('');
     let tab: Window | null = null;
     try {
-      tab = reservePaymentTab();
+      const selectedMethod = config.methods.find((item) => item.type === method);
+      if (!selectedMethod?.qrCode) tab = reservePaymentTab();
       const response = await fetch('/api/payments/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
