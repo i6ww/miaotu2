@@ -39,7 +39,7 @@ export async function GET(request: Request) {
 
       const provider = searchParams.get('provider') || 'cash';
       if (provider !== 'cash' && provider !== 'manual' && provider !== 'redemption' &&
-          provider !== 'alipay' && provider !== 'easypay') {
+          provider !== 'alipay' && provider !== 'easypay' && provider !== 'zpay') {
         return NextResponse.json({ error: 'Invalid payment provider' }, { status: 400 });
       }
       if (!Number.isSafeInteger(paymentOffset) || !Number.isInteger(paymentPage) || !Number.isInteger(paymentLimit)) {

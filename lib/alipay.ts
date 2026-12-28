@@ -9,6 +9,9 @@ function pem(value: string, label: string) {
 }
 
 export function validateAlipay(config: AlipayConfig, baseUrl: string) {
+  if (config.desktopWeb === false && !config.mobileWeb && !config.precreate) {
+    return '\u8bf7\u81f3\u5c11\u542f\u7528\u4e00\u79cd\u652f\u4ed8\u5b9d\u652f\u4ed8\u65b9\u5f0f';
+  }
   if (!/^\d{16}$/.test(config.appId) || !/^\d{16}$/.test(config.sellerId)) {
     return '\u8bf7\u586b\u5199 16 \u4f4d\u652f\u4ed8\u5b9d AppID \u548c\u5546\u6237 PID';
   }
@@ -47,9 +50,9 @@ function sdk(config: AlipayConfig) {
 }
 
 export function buildAlipayUrl(
-  config: AlipayConfig, order: PaymentOrder, baseUrl: string, userAgent: string
+  config: AlipayConfig, order: PaymentOrder, baseUrl: string, route: 'page' | 'wap'
 ) {
-  const wap = config.mobileWeb && /Android|iPhone|iPod|Mobile/i.test(userAgent);
+  const wap = route === 'wap';
   return sdk(config).pageExecute(wap ? 'alipay.trade.wap.pay' : 'alipay.trade.page.pay', 'GET', {
     notifyUrl: baseUrl + '/api/payments/notify/alipay',
     returnUrl: baseUrl + '/recharge?payment=processing',
@@ -76,4 +79,37 @@ export function verifyAlipayNotice(config: AlipayConfig, params: URLSearchParams
     cents: Math.round(Number(data.total_amount) * 100),
     rawNotify: JSON.stringify(data),
   };
+}
+
+export async function precreateAlipay(config: AlipayConfig, order: PaymentOrder, baseUrl: string) {
+  const result = await sdk(config).exec('alipay.trade.precreate', {
+    notifyUrl: baseUrl + '/api/payments/notify/alipay',
+    bizContent: {
+      out_trade_no: order.outTradeNo,
+      seller_id: config.sellerId,
+      total_amount: (order.paidAmountCents / 100).toFixed(2),
+      subject: '\u79d2\u56feAI\u79ef\u5206\u5145\u503c',
+      product_code: 'FACE_TO_FACE_PAYMENT',
+      timeout_express: '15m',
+    },
+  }, { validateSign: true });
+  if (result.code !== '10000' || result.outTradeNo !== order.outTradeNo ||
+      typeof result.qrCode !== 'string' || !/^https:\/\//i.test(result.qrCode) ||
+      result.qrCode.length > 1024) throw new Error('Invalid Alipay precreate response');
+  return { qrCode: result.qrCode as string };
+}
+
+export async function queryAlipay(config: AlipayConfig, order: PaymentOrder) {
+  const result = await sdk(config).exec('alipay.trade.query', {
+    bizContent: { out_trade_no: order.outTradeNo },
+  }, { validateSign: true });
+  if (result.code !== '10000' || !['TRADE_SUCCESS', 'TRADE_FINISHED'].includes(result.tradeStatus)) return null;
+  if (result.outTradeNo !== order.outTradeNo || typeof result.tradeNo !== 'string' || !result.tradeNo.trim() ||
+      (result.sellerId !== undefined && result.sellerId !== config.sellerId) ||
+      (result.appId !== undefined && result.appId !== config.appId) ||
+      !/^\d{1,10}(?:\.\d{1,2})?$/.test(result.totalAmount) ||
+      Math.round(Number(result.totalAmount) * 100) !== order.paidAmountCents) {
+    throw new Error('Alipay order mismatch');
+  }
+  return result.tradeNo as string;
 }

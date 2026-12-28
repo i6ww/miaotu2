@@ -4,7 +4,10 @@ import { createContext, useContext } from 'react';
 
 export interface Checkout {
   outTradeNo: string;
-  paymentTab: { current: Window } | { unusedUrl: string };
+  paymentTab?: { current: Window } | { unusedUrl: string };
+  qrCode?: string;
+  qrImage?: string;
+  paymentUrl?: string;
   status: 'pending' | 'failed' | 'succeeded';
   points: number;
 }

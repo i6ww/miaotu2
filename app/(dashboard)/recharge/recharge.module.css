@@ -290,6 +290,36 @@
 }
 .order strong { color: white; font-size: 21px; }
 .order > button:not(.submit), .completed button { color: #72dcff; }
+.qrPayment { display: grid; justify-items: center; gap: 9px; text-align: center; color: #c1d1e6; }
+.qrPayment p { margin: 0; font-size: 14px; }
+.qrPayment small { color: #8ea4bd; }
+.qrBox { display: grid; place-items: center; width: 218px; height: 218px; padding: 10px; background: #fff; border-radius: 14px; }
+.qrBox img { width: 196px; height: 196px; object-fit: contain; }
+.pendingMeta {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  color: #8ea4bd;
+  font-size: 13px;
+}
+.pendingMeta span:first-child { color: #6bdcff; font-variant-numeric: tabular-nums; }
+.checkNow { margin-top: 4px; color: #72dcff; font-size: 13px; }
+.checkNow:disabled { opacity: .65; cursor: wait; }
+.successPanel {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  width: min(100%, 360px);
+  padding: 16px 20px;
+  border: 1px solid #2b8b83;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #102d31, #10252d);
+}
+.successPanel p, .successPanel small { margin: 0; }
+.successPoints { color: #81edcc; font-size: 19px; font-weight: 700; }
+.successBalance { color: #d9f8ff; font-size: 15px; }
+.successPanel small { color: #9ec7cb; }
 .shortfall, .completed {
   border-radius: 10px;
   padding: 12px 15px;
@@ -314,6 +344,7 @@
 :global(:root:not(.dark)) .balance strong { color: #183047; }
 :global(:root:not(.dark)) .online, :global(:root:not(.dark)) .redeem { background: #fff; }
 :global(:root:not(.dark)) .amounts button, :global(:root:not(.dark)) .methods button, :global(:root:not(.dark)) .custom, :global(:root:not(.dark)) .redeem input { background: #f6f9fc; border-color: #cbd9e5; color: #183047; }
+:global(:root:not(.dark)) .custom input { color: #183047; }
 :global(:root:not(.dark)) .amounts span, :global(:root:not(.dark)) .amounts small { color: #536e86; }
 :global(:root:not(.dark)) .custom span { color: #183047; border-color: #d5e1ed; }
 :global(:root:not(.dark)) .amounts button[aria-pressed="true"] span { color: #17435b; }

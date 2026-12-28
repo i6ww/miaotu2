@@ -172,7 +172,7 @@ export async function settleInvite(event: Event, rules: Rules) {
     JOIN users u ON u.id = r.inviter_id AND u.disabled = 0
     JOIN ${payment ? 'payment_orders' : 'generations'} e ON e.user_id = r.invitee_id
     WHERE e.id = ? AND r.source <> 'legacy' AND ${payment
-      ? "e.provider IN ('easypay','alipay') AND e.status = 'succeeded' AND e.paid_amount_cents > 0"
+      ? "e.provider IN ('easypay','zpay','alipay') AND e.status = 'succeeded' AND e.paid_amount_cents > 0"
       : "e.status = 'completed' AND e.result_url <> '' AND (e.type LIKE '%-image' OR e.type = 'sora-video') AND r.trigger_name = 'creation' AND r.qualified_at IS NULL"}`, [event.id]);
   if (!link) return;
   const { inviteSettings: settings } = await rules();

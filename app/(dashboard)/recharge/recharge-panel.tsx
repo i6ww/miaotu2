@@ -8,13 +8,14 @@ import {
 } from 'lucide-react';
 import { useSiteConfig } from '@/components/providers/site-config-provider';
 import { formatBalance } from '@/lib/utils';
+import { QRCodeSVG } from 'qrcode.react';
 import account from '../account.module.css';
 import styles from './recharge.module.css';
 
 interface PublicPaymentConfig {
   enabled: boolean;
   pointsPerCny: number;
-  methods: { color: string; name: string; type: string }[];
+  methods: { color: string; name: string; type: string; minAmountCny?: number }[];
   amountOptions: number[];
   amountDiscounts: Record<string, number>;
   minAmountCny: number;
@@ -62,13 +63,19 @@ function launchPayment(tab: Window | null, url: string) {
   return { unusedUrl: url };
 }
 
+function formatElapsed(seconds: number) {
+  const minutes = Math.floor(seconds / 60).toString().padStart(2, '0');
+  const remaining = (seconds % 60).toString().padStart(2, '0');
+  return `${minutes}:${remaining}`;
+}
+
 function PaymentForm({ config }: { config: PublicPaymentConfig }) {
   const { setOrder, creating: pending, beginCheckout, endCheckout } = useRecharge();
-  const minimum = config.minAmountCny;
+  const [method, setMethod] = useState(config.methods[0]?.type || '');
+  const minimum = config.methods.find((item) => item.type === method)?.minAmountCny ?? config.minAmountCny;
   const options = config.amountOptions.filter((amount) => amount >= minimum);
   const [selected, setSelected] = useState<number | null>(options[0] ?? null);
   const [custom, setCustom] = useState('');
-  const [method, setMethod] = useState(config.methods[0]?.type || '');
   const [error, setError] = useState('');
   const amount = selected ?? Number(custom);
   const valid = Number.isFinite(amount) && amount >= minimum && amount > 0;
@@ -89,10 +96,15 @@ function PaymentForm({ config }: { config: PublicPaymentConfig }) {
       });
       const result = await response.json();
       const paymentUrl = normalizeExternalUrl(result.data?.paymentUrl);
+      const qrCode = typeof result.data?.qrCode === 'string' && result.data.qrCode.length <= 2048
+        ? result.data.qrCode : '';
+      const qrImage = normalizeExternalUrl(result.data?.qrImage);
       const outTradeNo = result.data?.outTradeNo;
-      if (!response.ok || !paymentUrl || !outTradeNo) throw new Error(result.error);
-      const paymentTab = launchPayment(tab, paymentUrl);
-      setOrder({ paymentTab, outTradeNo, status: 'pending', points: result.data.points });
+      if (!response.ok || (!paymentUrl && !qrCode && !qrImage) || !outTradeNo) throw new Error(result.error);
+      const paymentTab = paymentUrl ? launchPayment(tab, paymentUrl) : undefined;
+      if (!paymentUrl) tab?.close();
+      setOrder({ paymentTab, paymentUrl: paymentUrl || undefined, qrCode: qrCode || undefined,
+        qrImage: qrImage || undefined, outTradeNo, status: 'pending', points: result.data.points });
     } catch (err) {
       tab?.close();
       setError((err instanceof Error && err.message) || '\u521b\u5efa\u652f\u4ed8\u8ba2\u5355\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5');
@@ -162,12 +174,69 @@ function PendingPayment() {
   const { order, setOrder } = useRecharge();
   const [unavailable, setUnavailable] = useState(false);
   const [blocked, setBlocked] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [checking, setChecking] = useState(false);
+  const orderId = order?.outTradeNo;
+  useEffect(() => {
+    if (!orderId) return;
+    const startedAt = Date.now();
+    const timer = window.setInterval(() => {
+      setElapsed(Math.floor((Date.now() - startedAt) / 1000));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [orderId]);
+
   if (!order || order.status !== 'pending') return null;
   const { paymentTab } = order;
-  const unused = 'unusedUrl' in paymentTab;
+  const outTradeNo = order.outTradeNo;
+  const unused = paymentTab ? 'unusedUrl' in paymentTab : false;
+
+  async function checkNow() {
+    if (checking) return;
+    setChecking(true);
+    try {
+      const response = await fetch('/api/payments/status?outTradeNo=' + encodeURIComponent(outTradeNo), {
+        cache: 'no-store',
+      });
+      if (!response.ok) return;
+      const result = await response.json();
+      if (result.status === 'succeeded' || result.status === 'failed') {
+        setOrder((current) => current?.outTradeNo === outTradeNo
+          ? { ...current, status: result.status, points: Number(result.points) || current.points }
+          : current);
+      }
+    } catch {
+      // Keep the automatic polling loop responsible for transient failures.
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  const waitingMeta = (
+    <div className={styles.pendingMeta}>
+      <span>{'\u5df2\u7b49\u5f85 '}{formatElapsed(elapsed)}</span>
+      <span>{'\u6bcf 4 \u79d2\u81ea\u52a8\u68c0\u67e5\u652f\u4ed8\u72b6\u6001'}</span>
+      <button type="button" className={styles.checkNow} onClick={checkNow} disabled={checking}>
+        {checking ? '\u6b63\u5728\u68c0\u67e5' : '\u6211\u5df2\u5b8c\u6210\u652f\u4ed8\uff0c\u7acb\u5373\u68c0\u67e5'}
+      </button>
+    </div>
+  );
+
+  if (order.qrCode || order.qrImage) {
+    return (
+      <div className={styles.qrPayment}>
+        <div className={styles.qrBox}>
+          {order.qrImage ? <img src={order.qrImage} alt="支付二维码" /> : <QRCodeSVG value={order.qrCode!} size={196} level="M" />}
+        </div>
+        <p>请使用支付宝或微信扫码完成支付，页面会自动确认到账。</p>
+        <small>二维码有效期有限，过期后请重新下单。</small>
+        {waitingMeta}
+      </div>
+    );
+  }
 
   function showPayment() {
-    if (unused) {
+    if (unused && paymentTab && 'unusedUrl' in paymentTab) {
       const next = launchPayment(reservePaymentTab(), paymentTab.unusedUrl);
       if ('unusedUrl' in next) {
         setBlocked(true);
@@ -177,6 +246,10 @@ function PendingPayment() {
       setOrder((current) => current?.status === 'pending' && current.paymentTab === paymentTab
         ? { ...current, paymentTab: next }
         : current);
+      return;
+    }
+    if (!paymentTab || !('current' in paymentTab)) {
+      setUnavailable(true);
       return;
     }
     try {
@@ -199,6 +272,7 @@ function PendingPayment() {
       <p role="status">{unused
         ? (blocked ? '\u8bf7\u5141\u8bb8\u672c\u7ad9\u6253\u5f00\u65b0\u7a97\u53e3\uff0c\u7136\u540e\u91cd\u8bd5\u3002' : '\u652f\u4ed8\u9875\u672a\u6253\u5f00\uff0c\u8bf7\u70b9\u51fb\u4e0b\u65b9\u6309\u94ae\u3002')
         : '\u8bf7\u5728\u539f\u652f\u4ed8\u9875\u5b8c\u6210\u4ed8\u6b3e\uff0c\u82e5\u65e0\u6cd5\u81ea\u52a8\u5207\u6362\uff0c\u8bf7\u67e5\u770b\u6d4f\u89c8\u5668\u4e2d\u7684\u652f\u4ed8\u6807\u7b7e\u9875\u3002'}</p>
+      {waitingMeta}
       <button type="button" className={styles.submit} onClick={showPayment}>
         {unused ? '\u6253\u5f00\u652f\u4ed8\u9875' : '\u5207\u56de\u652f\u4ed8\u9875'}<ExternalLink size={16} />
       </button>
@@ -207,8 +281,9 @@ function PendingPayment() {
 }
 
 function OrderStatus() {
-  const { order, setOrder } = useRecharge();
+  const { order, setOrder, balance } = useRecharge();
   if (!order) return null;
+  const succeeded = order.status === 'succeeded';
   return (
     <div className={styles.order}>
       <strong role="status">
@@ -216,9 +291,15 @@ function OrderStatus() {
       </strong>
       <p>{'\u8ba2\u5355\u53f7 '}{order.outTradeNo}</p>
       {order.status === 'pending' && <PendingPayment key={order.outTradeNo} />}
-      {order.status === 'succeeded' && <p>{'\u672c\u6b21\u5145\u503c '}{formatBalance(order.points)}{' \u79ef\u5206'}</p>}
+      {succeeded && (
+        <div className={styles.successPanel} role="status">
+          <p className={styles.successPoints}>{'+'}{formatBalance(order.points)}{' \u79ef\u5206\u5df2\u5230\u8d26'}</p>
+          <p className={styles.successBalance}>{'\u5f53\u524d\u4f59\u989d '}{formatBalance(balance)}{' \u79ef\u5206'}</p>
+          <small>{'\u652f\u4ed8\u5df2\u786e\u8ba4\uff0c\u4f60\u53ef\u4ee5\u5b89\u5fc3\u7ee7\u7eed\u521b\u4f5c\u3002'}</small>
+        </div>
+      )}
       <button type="button" onClick={() => setOrder(null)}>
-        {order.status === 'pending' ? '\u8fd4\u56de\u91d1\u989d\u9009\u62e9' : '\u518d\u6b21\u5145\u503c'}
+        {order.status === 'pending' ? '\u8fd4\u56de\u91d1\u989d\u9009\u62e9' : '\u7ee7\u7eed\u5145\u503c'}
       </button>
     </div>
   );

@@ -33,7 +33,7 @@ test('independent checkout channels, verified notices and atomic credit', async 
   modules.set('next-auth', { getServerSession: async () => session });
   modules.set('@/lib/auth', {});
   modules.set('@/lib/db-codes', {});
-  modules.set('@/lib/rate-limit', { checkRateLimit: () => ({ allowed: true }), RateLimitConfig: {} });
+  modules.set('@/lib/rate-limit', { checkRateLimit: () => ({ allowed: true }), getClientIP: () => '127.0.0.1', RateLimitConfig: {} });
   const { cache } = load('@/lib/cache');
   t.after(() => clearInterval(cache.cleanupInterval));
   const adapter = load('@/lib/db-adapter');
@@ -92,10 +92,10 @@ test('independent checkout channels, verified notices and atomic credit', async 
     assert.equal(saved.alipay.privateKey, '');
     assert.equal(saved.data.payment.easyPay.apiKey, '');
     alipay.privateKey = '';
-    const { data } = await (await config.GET()).json();
+    const { data } = await (await config.GET(new Request(base))).json();
     assert.equal(data.enabled, easy || official);
     assert.deepEqual(data.methods.map(m => m.type), [
-      ...(easy ? ['alipay'] : []), ...(official ? ['alipay_official'] : []),
+      ...(easy ? ['easypay:alipay'] : []), ...(official ? ['alipay_official'] : []),
     ]);
     assert.equal((await checkout('alipay')).status, easy ? 200 : 403);
     const result = await checkout('alipay_official', easy ? 'iPhone' : '');
@@ -138,4 +138,98 @@ test('independent checkout channels, verified notices and atomic credit', async 
   });
   assert.equal(await notice({ out_trade_no: missing.outTradeNo }), 'failure');
   assert.equal((await db.getPaymentOrderByOutTradeNo(missing.outTradeNo)).status, 'pending');
+
+  const currentConfig = await db.getSystemConfig();
+  const zpayConfig = {
+    ...currentConfig.payment.zPay,
+    enabled: true,
+    baseUrl: 'https://zpay.example',
+    merchantId: '2002',
+    apiKey: 'zpay-secret',
+    minAmountCny: 1,
+  };
+  const persisted = await db.updateSystemConfig({
+    payment: { ...currentConfig.payment, zPay: zpayConfig },
+  });
+  assert.deepEqual(persisted.payment.zPay, zpayConfig);
+
+  const { paymentIdentity } = load('@/lib/payment-reconciliation');
+  const { handleZPayCallback } = load('@/lib/payment-handler');
+  const { signEasyPayParams } = load('@/lib/easypay');
+  const zpayOrder = await db.createPaymentOrder({
+    identity: paymentIdentity(persisted.payment, 'zpay'),
+    provider: 'zpay', userId: user.id, paymentType: 'alipay',
+    amountCents: 100, paidAmountCents: 100, points: 200,
+  });
+  const signedZpayNotice = changes => {
+    const fields = {
+      pid: zpayConfig.merchantId, trade_no: 'zpay-trade-1',
+      out_trade_no: zpayOrder.outTradeNo, type: 'alipay', money: '1.00',
+      ...changes,
+    };
+    return new URLSearchParams({ ...fields, sign: signEasyPayParams(fields, zpayConfig.apiKey), sign_type: 'MD5' });
+  };
+  const balanceBeforeZpay = (await db.getUserById(user.id)).balance;
+  assert.equal((await handleZPayCallback(signedZpayNotice({ status: '0' }))).ok, false);
+  assert.equal((await db.getUserById(user.id)).balance, balanceBeforeZpay);
+  assert.equal((await handleZPayCallback(signedZpayNotice({ trade_status: 'TRADE_SUCCESS' }))).ok, true);
+  assert.equal((await db.getUserById(user.id)).balance, balanceBeforeZpay + 200);
+});
+
+test('EasyPay QR creation and active order query validate the checkout identity', async () => {
+  const { createEasyPayQR, queryEasyPay } = load('@/lib/easypay');
+  const config = {
+    easyPay: { baseUrl: 'https://gateway.example', merchantId: '1001', apiKey: 'secret', minAmountCny: 1 },
+  };
+  const order = { outTradeNo: 'SH-QR-1', paymentType: 'alipay', paidAmountCents: 100, status: 'pending' };
+  const input = {
+    config, order, siteName: 'Miaotu AI', notifyUrl: 'https://example.com/notify',
+    returnUrl: 'https://example.com/return',
+  };
+  const originalFetch = global.fetch;
+  const requests = [];
+  try {
+    global.fetch = async (url, options) => {
+      requests.push({ url: String(url), options });
+      if (String(url).includes('mapi.php')) {
+        return new Response(JSON.stringify({ code: 1, qrcode: 'https://pay.example/qr/1', out_trade_no: order.outTradeNo, money: '1.00' }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ code: 200, data: {
+        out_trade_no: order.outTradeNo, status: 1,
+        trade_no: 'T-1', money: '1.00', id: '1001', type: order.paymentType,
+      } }), { status: 200 });
+    };
+    assert.deepEqual(await createEasyPayQR(input), { qrCode: 'https://pay.example/qr/1' });
+    assert.equal(await queryEasyPay(config, order), 'T-1');
+    assert.equal(requests.length, 2);
+    assert.match(requests[1].url, /\/api\/findorder$/);
+    assert.equal(requests[1].options.body.toString(), 'order_no=SH-QR-1&type=2');
+    assert.equal(requests[1].url.includes('key='), false);
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
+test('ZPAY uses the legacy submit and order query protocol', async () => {
+  const { createZPayQR, queryZPay } = load('@/lib/zpay');
+  const config = { enabled: true, baseUrl: 'https://zpay.example', merchantId: '2002', apiKey: 'secret', minAmountCny: 1 };
+  const order = { outTradeNo: 'SH-ZPAY-1', paymentType: 'alipay', paidAmountCents: 100, status: 'pending' };
+  const originalFetch = global.fetch;
+  const requests = [];
+  try {
+    global.fetch = async (url, options) => {
+      requests.push({ url: String(url), options });
+      if (String(url).endsWith('/mapi.php')) {
+        return new Response(JSON.stringify({ code: 1, img: 'https://zpay.example/qr.png', out_trade_no: order.outTradeNo, money: '1.00' }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ code: 1, status: 1, out_trade_no: order.outTradeNo, trade_no: 'Z-1', money: '1.00', pid: '2002', type: 'alipay' }), { status: 200 });
+    };
+    assert.deepEqual(await createZPayQR({ config, order, siteName: 'Miaotu AI', notifyUrl: 'https://example.com/notify', returnUrl: 'https://example.com/return' }), { qrImage: 'https://zpay.example/qr.png' });
+    assert.equal(await queryZPay(config, order), 'Z-1');
+    assert.equal(requests.length, 2);
+    assert.match(requests[1].url, /\/api\.php\?act=order/);
+    assert.match(requests[1].url, /out_trade_no=SH-ZPAY-1/);
+  } finally {
+    global.fetch = originalFetch;
+  }
 });

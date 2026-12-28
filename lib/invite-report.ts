@@ -73,7 +73,7 @@ export async function overview() {
     GROUP BY a.id, a.email ORDER BY total DESC, a.email LIMIT 10`);
   const [amount] = await rows<{ cents: number }>(`SELECT SUM(p.paid_amount_cents) AS cents
     FROM payment_orders p JOIN invite_relations r ON r.invitee_id = p.user_id
-    WHERE p.status = 'succeeded' AND p.provider IN ('easypay','alipay') AND p.paid_at >= r.created_at`);
+    WHERE p.status = 'succeeded' AND p.provider IN ('easypay','zpay','alipay') AND p.paid_at >= r.created_at`);
   const conflicts = await rows<{ email: string; owners: number }>(`SELECT u.email, COUNT(DISTINCT c.creator_id) AS owners
     FROM invite_codes c JOIN users u ON u.id = c.used_by LEFT JOIN invite_relations r ON r.invitee_id = c.used_by
     WHERE r.invitee_id IS NULL GROUP BY u.id, u.email HAVING COUNT(DISTINCT c.creator_id) > 1 ORDER BY u.email LIMIT 50`);

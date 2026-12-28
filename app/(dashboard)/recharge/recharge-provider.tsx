@@ -152,6 +152,18 @@ export function RechargeProvider({ children, initialBalance }: { children: React
     };
   }, [order, open, refreshBalance]);
 
+  useEffect(() => {
+    if (!order || order.status !== 'succeeded') return;
+    refreshBalance();
+    try {
+      if (order.paymentTab && 'current' in order.paymentTab && !order.paymentTab.current.closed) {
+        order.paymentTab.current.close();
+      }
+    } catch {
+      // Cross-origin tabs may reject close after the user interacted with them.
+    }
+  }, [order, refreshBalance]);
+
   const close = () => {
     setRequired(null);
     if (order?.status !== 'pending') setOrder(null);

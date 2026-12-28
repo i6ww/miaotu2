@@ -8,7 +8,7 @@ import type { PaymentOrderStatus } from '@/types';
 const day = 86_400_000;
 const offset = 8 * 3_600_000;
 const media = "(type LIKE '%-image' OR type LIKE '%-video')";
-const paidChannels = "provider IN ('easypay','alipay')";
+const paidChannels = "provider IN ('easypay','zpay','alipay')";
 
 async function rows<T>(sql: string, args: number[] = []) {
   const [data] = await getDatabaseAdapter().execute(sql, args);

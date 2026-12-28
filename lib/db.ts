@@ -209,6 +209,11 @@ const CONFIG_COLUMNS = [
   "easypay_merchant_id VARCHAR(100) DEFAULT ''",
   "easypay_api_key VARCHAR(500) DEFAULT ''",
   "easypay_min_amount_cny INT DEFAULT 1",
+  "zpay_enabled TINYINT(1) DEFAULT 0",
+  "zpay_base_url VARCHAR(500) DEFAULT 'https://zpayz.cn'",
+  "zpay_merchant_id VARCHAR(100) DEFAULT ''",
+  "zpay_api_key VARCHAR(500) DEFAULT ''",
+  "zpay_min_amount_cny INT DEFAULT 1",
   "prompt_filter_enabled TINYINT(1) DEFAULT 0",
   "prompt_filter_model_id VARCHAR(36) DEFAULT ''",
   "prompt_filter_prompt TEXT",
@@ -470,6 +475,15 @@ const migrations = [
   { version: 'core-005-invite-eligibility', apply: async (db: SchemaConnection) => {
     await ensureColumns(db, isMySqlDatabase(), 'invite_relations', ['reward_eligible INT NOT NULL DEFAULT 0']);
   } },
+  { version: 'core-006-zpay-config', apply: async (db: SchemaConnection) => {
+    await ensureColumns(db, isMySqlDatabase(), 'system_config', [
+      "zpay_enabled TINYINT(1) DEFAULT 0",
+      "zpay_base_url VARCHAR(500) DEFAULT 'https://zpayz.cn'",
+      "zpay_merchant_id VARCHAR(100) DEFAULT ''",
+      "zpay_api_key VARCHAR(500) DEFAULT ''",
+      'zpay_min_amount_cny INT DEFAULT 1',
+    ]);
+  } },
 ];
 
 export async function initializeDatabase(): Promise<void> {
@@ -477,7 +491,13 @@ export async function initializeDatabase(): Promise<void> {
   if (databaseState.version === version) return;
   if (!databaseState.initializing) {
     databaseState.initializing = migrate(getAdapter(), migrations)
-      .then(() => { databaseState.version = version; })
+      .then(() => {
+        databaseState.version = version;
+        if (process.env.NEXT_PHASE !== 'phase-production-build') {
+          void import('./payment-reconciliation').then(m => m.startPaymentReconciliation())
+            .catch(() => console.error('[Payment] Reconciliation startup failed'));
+        }
+      })
       .finally(() => { databaseState.initializing = undefined; });
   }
   await databaseState.initializing;
@@ -719,7 +739,8 @@ function getAffectedRows(result: unknown): number {
 }
 
 export async function createPaymentOrder(input: {
-  provider: 'easypay' | 'alipay';
+  identity?: string;
+  provider: 'easypay' | 'zpay' | 'alipay';
   userId: string;
   paymentType: string;
   amountCents: number;
@@ -746,8 +767,8 @@ export async function createPaymentOrder(input: {
   };
 
   await db.execute(
-    `INSERT INTO payment_orders (id, user_id, out_trade_no, provider, payment_type, amount_cents, paid_amount_cents, points, status, created_at, paid_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO payment_orders (id, user_id, out_trade_no, provider, payment_type, amount_cents, paid_amount_cents, points, status, created_at, paid_at, updated_at, raw_notify)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       order.id,
       order.userId,
@@ -761,6 +782,7 @@ export async function createPaymentOrder(input: {
       order.createdAt,
       0,
       order.updatedAt,
+      input.identity ?? null,
     ]
   );
 
@@ -906,6 +928,31 @@ export async function getPaymentOrderByOutTradeNo(
   return orders[0] ? mapPaymentOrder(orders[0]) : null;
 }
 
+// The pending marker binds new checkouts to their original merchant. Settlement
+// replaces it with the verified receipt. Legacy orders are never swept.
+export async function duePaymentOrders(now: number) {
+  await initializeDatabase();
+  const [rows] = await getAdapter().execute(
+    `SELECT * FROM payment_orders WHERE status = 'pending'
+       AND provider IN ('alipay', 'easypay', 'zpay') AND created_at >= ?
+       AND raw_notify LIKE 'checkout:%'
+       AND updated_at <= CASE WHEN created_at >= ? THEN ? ELSE ? END
+     ORDER BY updated_at ASC LIMIT 12`,
+    [now - 3600000, now - 180000, now - 15000, now - 120000]
+  );
+  return (rows as any[]).map(mapPaymentOrder);
+}
+
+export async function claimPaymentQuery(order: PaymentOrder, now: number) {
+  const [result] = await getAdapter().execute(
+    `UPDATE payment_orders SET updated_at = ?
+     WHERE id = ? AND status = 'pending' AND updated_at = ? AND updated_at <= ?`,
+    [now, order.id, order.updatedAt, now - 10000]
+  );
+  const change = result as { affectedRows?: number; changes?: number };
+  return (change.affectedRows ?? change.changes) === 1;
+}
+
 export async function getUserPaymentOrders(
   userId: string,
   limit = 20,
@@ -967,7 +1014,7 @@ export async function getPaymentOrdersForAdmin(options: {
   const values: unknown[] = [];
 
   if (options.provider === 'cash') {
-    whereClauses.push("p.provider IN ('easypay','alipay')");
+    whereClauses.push("p.provider IN ('easypay','zpay','alipay')");
   } else if (options.provider) {
     whereClauses.push('p.provider = ?');
     values.push(options.provider);
@@ -2481,6 +2528,13 @@ function defaultPaymentConfig(): PaymentConfig {
       apiKey: '',
       minAmountCny: 1,
     },
+    zPay: {
+      enabled: false,
+      baseUrl: 'https://zpayz.cn',
+      merchantId: '',
+      apiKey: '',
+      minAmountCny: 1,
+    },
   };
 }
 
@@ -2528,6 +2582,17 @@ function resolvePaymentConfig(row?: Record<string, unknown>): PaymentConfig {
       minAmountCny: Math.max(
         1,
         Number(row.easypay_min_amount_cny) || defaults.easyPay.minAmountCny
+      ),
+    },
+    zPay: {
+      enabled: Number(row.zpay_enabled) === 1,
+      baseUrl:
+        typeof row.zpay_base_url === 'string' ? row.zpay_base_url : defaults.zPay.baseUrl,
+      merchantId: typeof row.zpay_merchant_id === 'string' ? row.zpay_merchant_id : '',
+      apiKey: typeof row.zpay_api_key === 'string' ? row.zpay_api_key : '',
+      minAmountCny: Math.max(
+        1,
+        Number(row.zpay_min_amount_cny) || defaults.zPay.minAmountCny
       ),
     },
   };
@@ -3024,6 +3089,29 @@ export async function updateSystemConfig(
       if (easyPay.minAmountCny !== undefined) {
         fields.push('easypay_min_amount_cny = ?');
         values.push(easyPay.minAmountCny);
+      }
+    }
+    if (payment.zPay) {
+      const zPay = payment.zPay;
+      if (zPay.enabled !== undefined) {
+        fields.push('zpay_enabled = ?');
+        values.push(zPay.enabled ? 1 : 0);
+      }
+      if (zPay.baseUrl !== undefined) {
+        fields.push('zpay_base_url = ?');
+        values.push(zPay.baseUrl);
+      }
+      if (zPay.merchantId !== undefined) {
+        fields.push('zpay_merchant_id = ?');
+        values.push(zPay.merchantId);
+      }
+      if (zPay.apiKey !== undefined) {
+        fields.push('zpay_api_key = ?');
+        values.push(zPay.apiKey);
+      }
+      if (zPay.minAmountCny !== undefined) {
+        fields.push('zpay_min_amount_cny = ?');
+        values.push(zPay.minAmountCny);
       }
     }
   }

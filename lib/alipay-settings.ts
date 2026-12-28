@@ -15,6 +15,9 @@ export const emptyAlipay: AlipayConfig = {
   privateKey: '',
   alipayPublicKey: '',
   mobileWeb: false,
+  desktopWeb: true,
+  precreate: false,
+  priority: 'web',
 };
 
 export function hasPaymentKey() {
@@ -40,7 +43,12 @@ function parseSettings(text: string): AlipayConfig {
       !['appId', 'sellerId', 'privateKey', 'alipayPublicKey'].every(k => typeof data[k] === 'string')) {
     throw new Error('Invalid Alipay settings');
   }
-  return data;
+  return {
+    ...data,
+    desktopWeb: data.desktopWeb !== false,
+    precreate: data.precreate === true,
+    priority: data.priority === 'qr' ? 'qr' : 'web',
+  };
 }
 
 function decryptAlipay(value: string): AlipayConfig {

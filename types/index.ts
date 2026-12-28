@@ -482,12 +482,22 @@ export interface EmailVerificationConfig {
 }
 
 export interface PaymentMethodConfig {
+  qrCode?: boolean;
   color: string;
   name: string;
   type: string;
+  provider?: 'easypay' | 'zpay';
 }
 
 export interface EasyPayConfig {
+  baseUrl: string;
+  merchantId: string;
+  apiKey: string;
+  minAmountCny: number;
+}
+
+export interface ZPayConfig {
+  enabled: boolean;
   baseUrl: string;
   merchantId: string;
   apiKey: string;
@@ -501,6 +511,9 @@ export interface AlipayConfig {
   privateKey: string;
   alipayPublicKey: string;
   mobileWeb: boolean;
+  desktopWeb?: boolean;
+  precreate?: boolean;
+  priority?: 'web' | 'qr';
 }
 
 export interface PaymentConfig {
@@ -512,6 +525,7 @@ export interface PaymentConfig {
   amountOptions: number[];
   amountDiscounts: Record<string, number>;
   easyPay: EasyPayConfig;
+  zPay: ZPayConfig;
 }
 
 export type PaymentOrderStatus = 'pending' | 'succeeded' | 'failed';
@@ -521,7 +535,7 @@ export interface PaymentOrder {
   userId: string;
   outTradeNo: string;
   providerTradeNo?: string;
-  provider: 'easypay' | 'alipay' | 'manual' | 'redemption';
+  provider: 'easypay' | 'zpay' | 'alipay' | 'manual' | 'redemption';
   paymentType: string;
   amountCents: number;
   paidAmountCents: number;

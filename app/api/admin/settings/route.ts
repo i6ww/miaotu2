@@ -211,6 +211,10 @@ function normalizePaymentConfig(
     raw.easyPay && typeof raw.easyPay === 'object'
       ? (raw.easyPay as Record<string, unknown>)
       : {};
+  const rawZPay =
+    raw.zPay && typeof raw.zPay === 'object'
+      ? (raw.zPay as Record<string, unknown>)
+      : {};
 
   const methods = Array.isArray(raw.methods)
     ? raw.methods
@@ -240,6 +244,8 @@ function normalizePaymentConfig(
         color: normalizeString(method?.color, 'rgba(var(--semi-blue-5), 1)'),
         name: normalizeString(method?.name, ''),
         type: normalizeString(method?.type, ''),
+        provider: method?.provider === 'zpay' ? ('zpay' as const) : ('easypay' as const),
+        qrCode: method?.qrCode === true,
       }))
       .filter((method) => method.name && method.type),
     amountOptions: (amountOptions || current.amountOptions)
@@ -257,6 +263,13 @@ function normalizePaymentConfig(
         rawEasyPay.minAmountCny,
         current.easyPay.minAmountCny
       ),
+    },
+    zPay: {
+      enabled: typeof rawZPay.enabled === 'boolean' ? rawZPay.enabled : current.zPay.enabled,
+      baseUrl: normalizeString(rawZPay.baseUrl, current.zPay.baseUrl),
+      merchantId: normalizeString(rawZPay.merchantId, current.zPay.merchantId),
+      apiKey: normalizeString(rawZPay.apiKey) || current.zPay.apiKey,
+      minAmountCny: normalizePositiveInt(rawZPay.minAmountCny, current.zPay.minAmountCny),
     },
   };
 }
@@ -294,10 +307,11 @@ function normalizeGenerationQueueConfig(
 
 async function settingsResponse(config: Awaited<ReturnType<typeof getSystemConfig>>) {
   const featureFlags = { ...config.featureFlags, chatPageEnabled: await isChatPageEnabled() };
-  const { easyPay } = config.payment;
+  const { easyPay, zPay } = config.payment;
   const payment = {
     ...config.payment,
     easyPay: { ...easyPay, apiKey: '', hasApiKey: Boolean(easyPay.apiKey) },
+    zPay: { ...zPay, apiKey: '', hasApiKey: Boolean(zPay.apiKey) },
   };
   const official = await readAlipay().catch(() => null);
   const alipay = {
@@ -444,13 +458,19 @@ export async function POST(request: NextRequest) {
         privateKey: normalizeString(raw.privateKey) || previous.privateKey,
         alipayPublicKey: normalizeString(raw.alipayPublicKey, previous.alipayPublicKey),
         mobileWeb: raw.mobileWeb === true,
+        desktopWeb: raw.desktopWeb !== false,
+        precreate: raw.precreate === true,
+        priority: raw.priority === 'qr' ? 'qr' : 'web',
       };
       delete nextUpdates.alipay;
       if (official.enabled) {
         const error = validateAlipay(official, (nextUpdates.payment || current.payment).serverBaseUrl);
         if (error) return NextResponse.json({ error }, { status: 400 });
       }
-      if (JSON.stringify(official) === JSON.stringify(previous)) official = undefined;
+      if (JSON.stringify(official) === JSON.stringify({
+        ...previous, desktopWeb: previous.desktopWeb !== false,
+        precreate: !!previous.precreate, priority: previous.priority ?? 'web',
+      })) official = undefined;
       if (official && !hasPaymentKey()) {
         return NextResponse.json({ error: '\u8bf7\u5148\u8bbe\u7f6e PAYMENT_ENCRYPTION_KEY' }, { status: 400 });
       }

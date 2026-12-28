@@ -37,22 +37,27 @@ async function exercise(adapter) {
   await Promise.all([finish(g.id), finish(g.id), finish(next.id)]);
   assert.equal(await lookup(owner), 55);
   const pay = provider => db.createPaymentOrder({ userId: a.id, provider, paymentType: 'alipay', amountCents: 100, paidAmountCents: 100, points: 200 });
-  const orders = await Promise.all([pay('alipay'), pay('easypay')]);
+  const orders = await Promise.all([pay('alipay'), pay('easypay'), pay('zpay')]);
   await Promise.all(orders.map(order => db.completePaymentOrder({ order, rawNotify: '{}' })));
   await db.completePaymentOrder({ order: orders[0], rawNotify: '{}' });
-  assert.equal(await lookup(owner), 125);
-  assert.equal(await lookup(a), 505);
+  assert.equal(await lookup(owner), 145);
+  assert.equal(await lookup(a), 705);
   const reports = load('@/lib/invite-report');
   const own = await reports.inviteReport(new URLSearchParams(), owner.id);
-  assert.equal(own.earned, 120);
+  assert.equal(own.earned, 140);
   assert.equal(own.valid, 2);
   assert.equal(own.total, 2);
   assert.equal(own.entries.some(row => row.ownerId || row.code || row.signup), false);
   assert.ok(own.entries.every(row => row.friend.includes('***')));
-  assert.equal((await reports.overview()).cents, 200);
+  assert.equal((await reports.overview()).cents, 300);
+  const cashOrders = await db.getPaymentOrdersForAdmin({ provider: 'cash', limit: 20 });
+  assert.equal(cashOrders.total, 3);
+  const { getStatsReport, statsRange } = load('@/lib/admin-overview');
+  const stats = await getStatsReport(statsRange(null, 7, Date.now()));
+  assert.equal(stats.channels.reduce((sum, channel) => sum + channel.cents, 0), 300);
   const admin = await reports.inviteReport(new URLSearchParams('status=qualified&q=alpha'));
   assert.equal(admin.entries[0].signup, 100);
-  assert.equal(admin.entries[0].rebate, 40);
+  assert.equal(admin.entries[0].rebate, 60);
   assert.equal(admin.entries[0].owner, owner.email);
   await db.updateSystemConfig({ inviteSettings: { ...settings, rewardEnabled: false } });
   const off = await register('off', code);
@@ -61,7 +66,7 @@ async function exercise(adapter) {
   const offOrder = await db.createPaymentOrder({ userId: off.id, provider: 'easypay', paymentType: 'alipay',
     amountCents: 100, paidAmountCents: 100, points: 200 });
   await db.completePaymentOrder({ order: offOrder, rawNotify: '{}' });
-  assert.equal(await lookup(owner), 125);
+  assert.equal(await lookup(owner), 145);
   assert.equal(await lookup(off), 205);
   const campaign = await codes.createInviteCode(owner.id);
   const results = await Promise.allSettled(['one', 'two'].map(n => register(n, campaign.code)));
@@ -77,7 +82,7 @@ async function exercise(adapter) {
   await db.updateSystemConfig({ inviteSettings: { ...settings, policy: { ...policy, trigger: 'registration', dailyLimit: 0 } } });
   await adapter.execute('UPDATE user_invite_codes SET enabled = 1 WHERE user_id = ?', [owner.id]);
   await register('instant', code);
-  assert.equal(await lookup(owner), 175);
+  assert.equal(await lookup(owner), 195);
   const legacy = await register('legacy');
   const conflict = await register('conflict');
   for (const [from, to] of [[a, legacy], [owner, conflict], [a, conflict]]) {
@@ -90,7 +95,7 @@ async function exercise(adapter) {
   assert.equal(history.entries[0].friend, legacy.email);
   assert.equal((await reports.overview()).conflicts[0].email, conflict.email);
   assert.equal(await lookup(legacy), 5);
-  assert.equal(await lookup(a), 505);
+  assert.equal(await lookup(a), 705);
   await db.updateSystemConfig({ inviteSettings });
 }
 

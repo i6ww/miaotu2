@@ -436,7 +436,7 @@ if (process.env.STUDIO_TEST_MYSQL === '1') {
     adapters.databaseState.version = undefined;
     adapters.databaseState.codesVersion = undefined;
     await codes.initializeCodesTables();
-    assert.equal((await adapter.execute('SELECT version FROM studio_schema_migrations'))[0].length, 6);
+    assert.equal((await adapter.execute('SELECT version FROM studio_schema_migrations'))[0].length, 7);
     const [orders] = await adapter.execute('SELECT provider,points FROM payment_orders');
     assert.deepEqual(orders, [{ provider: 'redemption', points: 44 }]);
   });

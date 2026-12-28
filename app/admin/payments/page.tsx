@@ -118,6 +118,7 @@ export default function AdminPaymentsPage() {
             amountOptionsJson,
             amountDiscountsJson,
             easyPay: payment.easyPay,
+            zPay: payment.zPay,
           },
         }),
       });
@@ -144,6 +145,27 @@ export default function AdminPaymentsPage() {
 
   function patch(updater: (prev: PaymentConfig) => PaymentConfig) {
     setPayment((prev) => (prev ? updater(prev) : prev));
+  }
+
+  function setEasyPayQr(enabled: boolean) {
+    try {
+      const methods = JSON.parse(methodsJson);
+      if (!Array.isArray(methods)) throw new Error();
+      setMethodsJson(prettyJson(methods.map((method) =>
+        method?.provider === 'zpay' ? method : { ...method, qrCode: enabled }
+      )));
+    } catch {
+      toast({ title: '充值方式配置格式错误', description: '请先修正充值方式 JSON，再启用 API 二维码。', variant: 'destructive' });
+    }
+  }
+
+  function easyPayQrEnabled() {
+    try {
+      const methods = JSON.parse(methodsJson);
+      return Array.isArray(methods) && methods.some((method) => method?.provider !== 'zpay' && method?.qrCode === true);
+    } catch {
+      return false;
+    }
   }
 
   if (loading) {
@@ -322,6 +344,13 @@ export default function AdminPaymentsPage() {
             />
             <p className="text-xs text-foreground/35">留空时默认使用服务器地址自动拼接回调地址。</p>
           </div>
+          <div className="flex items-center justify-between rounded-xl border border-border/70 bg-card/50 p-4 lg:col-span-2">
+            <div>
+              <p className="text-sm text-foreground">启用 API 二维码支付</p>
+              <p className="mt-1 text-xs text-foreground/45">使用 mapi.php 返回二维码或支付链接，关闭时继续使用跳转支付。</p>
+            </div>
+            <Switch label="启用易支付 API 二维码" checked={easyPayQrEnabled()} onClick={() => setEasyPayQr(!easyPayQrEnabled())} />
+          </div>
           <div className="space-y-2 lg:col-span-2">
             <label className="text-sm text-foreground/50">充值方式设置</label>
             <textarea
@@ -330,7 +359,47 @@ export default function AdminPaymentsPage() {
               rows={5}
               className="w-full rounded-lg border border-border/70 bg-card/60 px-4 py-3 font-mono text-sm text-foreground focus:outline-none"
             />
+            <p className="text-xs text-foreground/35">列表顺序就是前台默认支付方式的优先顺序，用户仍可手动切换。</p>
           </div>
+        </div>
+      </Card>
+
+      <Card icon={CreditCard} title="ZPAY">
+        <div className="flex items-center justify-between rounded-xl border border-border/70 bg-card/50 p-4">
+          <div>
+            <p className="text-sm text-foreground">启用 ZPAY</p>
+            <p className="mt-1 text-xs text-foreground/45">独立于现有易支付配置，可与易支付同时使用。</p>
+          </div>
+          <Switch
+            label="启用 ZPAY"
+            checked={payment.zPay.enabled}
+            onClick={() => patch((prev) => ({ ...prev, zPay: { ...prev.zPay, enabled: !prev.zPay.enabled } }))}
+          />
+        </div>
+        <div className="grid gap-4 lg:grid-cols-3">
+          <label className="space-y-2 text-sm text-foreground/75">
+            <span>支付地址</span>
+            <input className={fieldClass} value={payment.zPay.baseUrl}
+              onChange={(event) => patch((prev) => ({ ...prev, zPay: { ...prev.zPay, baseUrl: event.target.value } }))}
+              placeholder="https://zpayz.cn" />
+          </label>
+          <label className="space-y-2 text-sm text-foreground/75">
+            <span>商户 ID</span>
+            <input className={fieldClass} value={payment.zPay.merchantId}
+              onChange={(event) => patch((prev) => ({ ...prev, zPay: { ...prev.zPay, merchantId: event.target.value } }))}
+              placeholder="商户 ID" />
+          </label>
+          <label className="space-y-2 text-sm text-foreground/75">
+            <span>API 密钥</span>
+            <input className={fieldClass} type="password" value={payment.zPay.apiKey}
+              onChange={(event) => patch((prev) => ({ ...prev, zPay: { ...prev.zPay, apiKey: event.target.value } }))}
+              placeholder="API 密钥" />
+          </label>
+          <label className="space-y-2 text-sm text-foreground/75">
+            <span>最低充值金额</span>
+            <input className={fieldClass} type="number" min="1" value={payment.zPay.minAmountCny}
+              onChange={(event) => patch((prev) => ({ ...prev, zPay: { ...prev.zPay, minAmountCny: Math.max(1, Number(event.target.value) || 1) } }))} />
+          </label>
         </div>
       </Card>
 
@@ -374,6 +443,28 @@ export default function AdminPaymentsPage() {
               onChange={(event) => setAlipay({ ...alipay, mobileWeb: event.target.checked })} />
             {'\u79fb\u52a8\u7aef\u4f7f\u7528\u624b\u673a\u7f51\u7ad9\u652f\u4ed8\uff08\u5f00\u901a\u8be5\u4ea7\u54c1\u540e\u52fe\u9009\uff09'}
           </label>
+          <div className="grid gap-3 rounded-xl border border-border/70 bg-card/50 p-4 sm:grid-cols-2">
+            <label className="flex items-center gap-2 text-sm text-foreground/80">
+              <input type="checkbox" checked={alipay.desktopWeb !== false}
+                onChange={(event) => setAlipay({ ...alipay, desktopWeb: event.target.checked })} />
+              电脑网站支付
+            </label>
+            <label className="flex items-center gap-2 text-sm text-foreground/80">
+              <input type="checkbox" checked={alipay.precreate === true}
+                onChange={(event) => setAlipay({ ...alipay, precreate: event.target.checked })} />
+              当面付二维码
+            </label>
+            <label className="flex items-center gap-2 text-sm text-foreground/80">
+              <input type="radio" name="alipay-priority" checked={alipay.priority !== 'qr'}
+                onChange={() => setAlipay({ ...alipay, priority: 'web' })} />
+              优先网站支付
+            </label>
+            <label className="flex items-center gap-2 text-sm text-foreground/80">
+              <input type="radio" name="alipay-priority" checked={alipay.priority === 'qr'}
+                onChange={() => setAlipay({ ...alipay, priority: 'qr' })} />
+              优先二维码支付
+            </label>
+          </div>
           <div className="break-all rounded-lg bg-card/60 p-3 text-sm text-foreground/70">
             {'\u5f02\u6b65\u901a\u77e5\u5730\u5740 '}
             <code>{payment.serverBaseUrl.trim().replace(/\/+$/, '')}/api/payments/notify/alipay</code>
